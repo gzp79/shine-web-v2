@@ -33,6 +33,7 @@ describe('autoRefresh', () => {
         flushSync();
 
         expect(refresh).toHaveBeenCalledTimes(1);
+        expect(refresh).toHaveBeenCalledWith('ttl');
     });
 
     test('does not refresh while canRefresh is false', () => {
@@ -82,7 +83,7 @@ describe('autoRefresh', () => {
         await Promise.resolve();
     });
 
-    test('forces a refresh when the tab becomes visible', () => {
+    test('forces a visible refresh on tab return, then resumes TTL refreshes', async () => {
         const refresh = vi.fn().mockResolvedValue(undefined);
 
         testInEffectRoot(() => {
@@ -103,6 +104,64 @@ describe('autoRefresh', () => {
         flushSync();
 
         expect(refresh).toHaveBeenCalledTimes(1);
+        expect(refresh).toHaveBeenLastCalledWith('visible');
+
+        const PROMISE_CHAIN_DEPTH = 3;
+        for (let i = 0; i < PROMISE_CHAIN_DEPTH; i++) await Promise.resolve();
+        flushSync();
+
+        vi.advanceTimersByTime(60_100);
+        flushSync();
+
+        expect(refresh).toHaveBeenCalledTimes(2);
+        expect(refresh).toHaveBeenLastCalledWith('ttl');
+    });
+
+    test('preserves the visible reason while the refresh gate is closed', () => {
+        const refresh = vi.fn().mockResolvedValue(undefined);
+        let allowed = $state(false);
+
+        testInEffectRoot(() => {
+            autoRefresh(refresh, () => allowed, { maxTTL: 60_000, ageCheckInterval: 100 });
+        });
+
+        setVisibility('hidden');
+        flushSync();
+        setVisibility('visible');
+        flushSync();
+        vi.advanceTimersByTime(100);
+        flushSync();
+        expect(refresh).not.toHaveBeenCalled();
+
+        allowed = true;
+        flushSync();
+        expect(refresh).toHaveBeenCalledExactlyOnceWith('visible');
+    });
+
+    test('retries a failed visibility check with the visible reason', async () => {
+        const refresh = vi.fn().mockRejectedValueOnce(new Error('network error')).mockResolvedValue(undefined);
+
+        testInEffectRoot(() => {
+            autoRefresh(refresh, undefined, { maxTTL: 1000, ageCheckInterval: 100, retryDelay: 500 });
+        });
+
+        setVisibility('hidden');
+        flushSync();
+        setVisibility('visible');
+        flushSync();
+        vi.advanceTimersByTime(100);
+        flushSync();
+        expect(refresh).toHaveBeenCalledExactlyOnceWith('visible');
+
+        const PROMISE_CHAIN_DEPTH = 3;
+        for (let i = 0; i < PROMISE_CHAIN_DEPTH; i++) await Promise.resolve();
+        flushSync();
+        expect(refresh).toHaveBeenCalledTimes(1);
+
+        vi.advanceTimersByTime(600);
+        flushSync();
+        expect(refresh).toHaveBeenCalledTimes(2);
+        expect(refresh).toHaveBeenLastCalledWith('visible');
     });
 
     test('stops refreshing after the effect root is disposed', () => {

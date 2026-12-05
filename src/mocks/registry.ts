@@ -20,7 +20,12 @@ import { defaultProviders } from './data/providers/mocks';
 import {
     defaultGuestUser,
     defaultPublicUserInfo,
+    guestSessionRefreshHandler,
     publicUserInfoUnauthorized,
+    sessionRefreshExpiredHandler,
+    sessionRefreshHandler,
+    sessionRefreshUnavailableHandler,
+    sessionUserHandler,
     unauthorizedUser,
     unverifiedUserHandler,
     verifiedUserHandler
@@ -32,8 +37,21 @@ export const registry = {
     defaultProviders: { factory: () => defaultProviders },
     unauthorizedUser: { factory: () => unauthorizedUser },
     defaultGuestUser: { factory: () => defaultGuestUser },
+    sessionUser: {
+        factory: (params: { remainingSessionTime: number; name: string }) =>
+            sessionUserHandler(params.remainingSessionTime, params.name),
+        defaultParams: { remainingSessionTime: 3, name: 'SessionGuest' }
+    },
+    guestSessionRefresh: {
+        factory: (params: { remainingSessionTime: number; name: string }) =>
+            guestSessionRefreshHandler(params.remainingSessionTime, params.name),
+        defaultParams: { remainingSessionTime: 6, name: 'RenewedGuest' }
+    },
     verifiedUser: { factory: () => verifiedUserHandler },
     unverifiedUser: { factory: () => unverifiedUserHandler },
+    sessionRefresh: { factory: () => sessionRefreshHandler },
+    sessionRefreshExpired: { factory: () => sessionRefreshExpiredHandler },
+    sessionRefreshUnavailable: { factory: () => sessionRefreshUnavailableHandler },
     defaultPublicUserInfo: { factory: () => defaultPublicUserInfo },
     publicUserInfoUnauthorized: { factory: () => publicUserInfoUnauthorized },
     withIdentityDown: { factory: () => withIdentityDown },

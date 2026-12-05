@@ -13,7 +13,8 @@
         name: 'Jane Doe',
         email: 'jane@example.com',
         isEmailVerified: true,
-        createdAt: new Date('2024-01-15T10:30:00Z')
+        createdAt: new Date('2024-01-15T10:30:00Z'),
+        remainingSessionTime: 2100
     };
 
     const { Story } = defineMeta({

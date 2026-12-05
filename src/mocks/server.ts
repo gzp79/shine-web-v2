@@ -10,13 +10,19 @@ import {
     unlinkIdentityHandler
 } from './data/account/mocks';
 import { defaultProviders } from './data/providers/mocks';
-import { defaultGuestUser, defaultPublicUserInfo, unauthorizedUser } from './data/users/mock';
+import {
+    defaultGuestUser,
+    defaultPublicUserInfo,
+    guestSessionRefreshHandler,
+    unauthorizedUser
+} from './data/users/mock';
 
 export const mockForLoginPage: Array<RequestHandler> = [defaultProviders, unauthorizedUser];
 
 export const mockForGuestUser: Array<RequestHandler> = [
     defaultProviders,
     defaultGuestUser,
+    guestSessionRefreshHandler(),
     defaultActiveSessions,
     defaultActiveTokens,
     defaultLinkedIdentities,

@@ -41,6 +41,19 @@ export const querySanitizedReturnUrl = query(
     }
 );
 
+function toCurrentUser(user: z.infer<typeof CurrentUserSchema>): CurrentUser {
+    return {
+        authenticated: true,
+        id: user.userId,
+        isLinked: user.isLinked,
+        name: user.name,
+        email: user.details.email || '',
+        isEmailVerified: user.isEmailConfirmed,
+        createdAt: user.details.createdAt,
+        remainingSessionTime: user.remainingSessionTime
+    };
+}
+
 export const queryCurrentUserInfo = query(async (): Promise<CurrentUser> => {
     logAPI.log('getCurrentUser...');
     const url = authApiRoutes.myInfo();
@@ -56,15 +69,7 @@ export const queryCurrentUserInfo = query(async (): Promise<CurrentUser> => {
         if (response.ok) {
             const user = await parseResponse(CurrentUserSchema, response);
             logAPI.info('getCurrentUser completed');
-            return {
-                authenticated: true,
-                id: user.userId,
-                isLinked: user.isLinked,
-                name: user.name,
-                email: user.details.email || '',
-                isEmailVerified: user.isEmailConfirmed,
-                createdAt: user.details.createdAt
-            };
+            return toCurrentUser(user);
         } else if (response.status == 401) {
             logAPI.info('getCurrentUser failed with 401');
             return { authenticated: false };
@@ -72,6 +77,39 @@ export const queryCurrentUserInfo = query(async (): Promise<CurrentUser> => {
             const err = await createFetchError(response, 'Failed to get current user');
             logAPI.error(`getCurrentUser failed, retry ${retry.current}/${retry.limit}`, err);
             return retry(err);
+        }
+    });
+});
+
+/**
+ * Extends the session and returns the current user info.
+ * On error:
+ *  - `401` means the session is gone and is answered as unauthenticated, never retried;
+ *  - `5xx` mean a transient error and will be retried
+ */
+export const refreshSession = command(async (): Promise<CurrentUser> => {
+    logAPI.log('refreshSession...');
+    const url = authApiRoutes.refreshSession();
+    const { fetch } = getRequestEvent();
+    const headers = getPassThroughHeaders();
+
+    return await retryWithBackoff(async (retry) => {
+        const response = await fetch(url, { method: 'POST', headers });
+        if (response.ok) {
+            const user = await parseResponse(CurrentUserSchema, response);
+            logAPI.info('refreshSession completed');
+            return toCurrentUser(user);
+        } else if (response.status == 401) {
+            logAPI.info('refreshSession failed with 401, the session is gone');
+            return { authenticated: false };
+        } else {
+            const err = await createFetchError(response, 'Failed to refresh session');
+            logAPI.error(`refreshSession failed, retry ${retry.current}/${retry.limit}`, err);
+            if (response.status >= 500) {
+                return retry(err);
+            } else {
+                throw err;
+            }
         }
     });
 });

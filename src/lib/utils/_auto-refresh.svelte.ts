@@ -1,9 +1,11 @@
 import { SvelteDate } from 'svelte/reactivity';
 import { logAPI } from '#lib/loggers';
 
+export type AutoRefreshReason = 'ttl' | 'visible';
+
 export type AutoRefreshOptions = {
-    /** Refresh if the query is older than the given time-to-live in ms (default: 60000) */
-    maxTTL?: number;
+    /** Refresh if the query is older than the given time-to-live in ms (default: 60000). A getter is re-read reactively. */
+    maxTTL?: number | (() => number);
     /** Interval in milliseconds for updating reactive age property (default: 500) */
     ageCheckInterval?: number;
     /** How long to wait before retrying after a failed refresh, in ms (default: 30000) */
@@ -25,21 +27,27 @@ export type AutoRefresh = {
  * It also handles pausing the age tracking when the document is not visible,
  * and forces a refresh when the document becomes visible again.
  *
- * @param refresh - Function to call to refresh the query.
+ * @param refresh - Function to call with `ttl` for scheduled refreshes or `visible` for tab-return checks.
  * @param canRefresh - Optional reactive getter that gates refreshes; treated as `true` when omitted.
  * @param options - Configuration options for TTL and age check interval.
- * @returns An object with properties for last update time, TTL, and methods to suspend/resume tracking.
+ * @returns The last successful update time and time until the next refresh.
  */
-export function autoRefresh(refresh: () => Promise<void>, canRefresh?: () => boolean, options?: AutoRefreshOptions) {
-    const { maxTTL = 60000, ageCheckInterval = 500, retryDelay = 30000 } = options ?? {};
-    const effectiveRetryDelay = Math.clamp(retryDelay, 0, maxTTL);
+export function autoRefresh(
+    refresh: (reason: AutoRefreshReason) => Promise<void>,
+    canRefresh?: () => boolean,
+    options?: AutoRefreshOptions
+) {
+    const { maxTTL: maxTTLOption = 60000, ageCheckInterval = 500, retryDelay = 30000 } = options ?? {};
+    const getMaxTTL = () => (typeof maxTTLOption === 'function' ? maxTTLOption() : maxTTLOption);
 
     const uniqueId = crypto.randomUUID();
     let interval: NodeJS.Timeout | null = null;
     let lastUpdate = $state(Date.now());
     let currentTime = $state(Date.now());
     let isRefreshing = $state(false);
+    let refreshReason: AutoRefreshReason = 'ttl';
     const lastUpdateDate = $derived(new SvelteDate(lastUpdate));
+    const maxTTL = $derived(getMaxTTL());
     const timeToRefresh = $derived(Math.clamp(maxTTL - (currentTime - lastUpdate), 0, maxTTL));
     const refreshAllowed = $derived(canRefresh?.() ?? true);
 
@@ -64,6 +72,7 @@ export function autoRefresh(refresh: () => Promise<void>, canRefresh?: () => boo
             if (document.visibilityState === 'visible') {
                 // When tab becomes visible, make age reflect an expired TTL to trigger immediate refresh
                 logAPI.log(`[${uniqueId}] Tab visible, forcing refresh`);
+                refreshReason = 'visible';
                 lastUpdate = Date.now() - maxTTL - 1000;
                 _startTimer();
             } else {
@@ -87,14 +96,19 @@ export function autoRefresh(refresh: () => Promise<void>, canRefresh?: () => boo
     // Reactive TTL-based refresh: watch age and trigger refresh when TTL expires
     $effect(() => {
         if (timeToRefresh <= 0 && refreshAllowed && !isRefreshing) {
-            logAPI.trace(`[${uniqueId}] TTL expired, refreshing query`);
+            const reason = refreshReason;
+            refreshReason = 'ttl';
+            logAPI.trace(`[${uniqueId}] Refreshing query (${reason})`);
             isRefreshing = true;
-            refresh()
+            refresh(reason)
                 .then(() => {
                     logAPI.trace(`[${uniqueId}] Query refreshed successfully`);
                     lastUpdate = Date.now();
                 })
                 .catch((err) => {
+                    // A failed visibility check must not turn into a renewal on retry.
+                    if (reason === 'visible') refreshReason = 'visible';
+                    const effectiveRetryDelay = Math.clamp(retryDelay, 0, maxTTL);
                     logAPI.error(`[${uniqueId}] Query refresh failed, retrying in ${effectiveRetryDelay}ms`, err);
                     lastUpdate = Date.now() - maxTTL + effectiveRetryDelay;
                 })

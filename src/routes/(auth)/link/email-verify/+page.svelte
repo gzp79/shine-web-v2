@@ -22,7 +22,7 @@
     task.then(
         () =>
             auth
-                .refresh()
+                .reloadUserInfo()
                 .catch((err) => logUser.warn('Refreshing the current user after an email operation failed', err)),
         () => undefined // the operation's own failure is already rendered by `{#await task}` below
     );

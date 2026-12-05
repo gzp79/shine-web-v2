@@ -9,6 +9,9 @@ export const authApiRoutes = {
     myInfo() {
         return joinURL(config.identityUrl, 'api/auth/user/info');
     },
+    refreshSession() {
+        return joinURL(config.identityUrl, 'api/auth/user/session/refresh');
+    },
 
     startEmailConfirmationUrl(): string {
         return joinURL(config.identityUrl, 'api/auth/user/email/confirm');

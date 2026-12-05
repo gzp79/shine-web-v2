@@ -71,6 +71,21 @@ stateDiagram-v2
 
 ## Reactive usage
 
+### Current-user session checks and renewal
+
+The current-user store provided by `AuthGuard` distinguishes two operations:
+
+- `reloadUserInfo()` re-reads user info without extending the session. It is used for
+  tab-return checks, idle-session expiry checks, and explicit revalidation.
+- `renewSession()` extends the session and applies the returned user info. Automatic
+  renewal requires user activity since the last renewal and runs with a 25% lifetime
+  buffer before expiry.
+
+`autoRefresh` passes a `ttl` or `visible` reason to its callback. Returning to a tab
+always checks the session without renewing it; only an active authenticated user's
+scheduled refresh renews it. A `401` revokes access and redirects to login with the
+expired-session hint. Transport errors retain the last known authenticated user.
+
 Read entries reactively; because each entry is a `$state` proxy, reading one of its fields inside
 a `$derived` or effect tracks it.
 

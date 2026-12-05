@@ -64,10 +64,11 @@
         get loading(): boolean {
             return currentUser.loading;
         },
-        refresh: () => currentUser.refresh(),
+        reloadUserInfo: () => currentUser.reloadUserInfo(),
+        renewSession: () => currentUser.renewSession(),
         revalidateSession: async () => {
             try {
-                await currentUser.refresh();
+                await currentUser.reloadUserInfo();
             } catch {
                 // Swallowed: a transport failure is not an evidence that the session died.
             }
@@ -92,7 +93,7 @@
 {:else if status === 'error'}
     <CenteredLayout>
         <ErrorCard error={currentUser.error}>
-            <Button disabled={currentUser.loading} onclick={() => currentUser.refresh()}>
+            <Button disabled={currentUser.loading} onclick={() => currentUser.reloadUserInfo()}>
                 {locale.t('common.refresh')}
             </Button>
         </ErrorCard>
