@@ -10,7 +10,7 @@ import {
     WrappedPromise,
     autoRefresh
 } from '#lib/utils';
-import { queryCurrentUserInfo, refreshSession } from './auth.remote';
+import { queryCurrentUserInfo, renewSession } from './auth.remote';
 import type { CurrentUser } from './authContext.svelte';
 import { sessionRefreshInterval } from './sessionRefresh';
 
@@ -147,7 +147,7 @@ class BrowserCurrentUserStore extends WrappedPromise<CurrentUser> implements Cur
         this._activeSinceRefresh = false;
         this._refreshing = true;
         try {
-            this._promise.set(await refreshSession());
+            this._promise.set(await renewSession());
         } catch (err) {
             this._activeSinceRefresh = true;
             throw err;

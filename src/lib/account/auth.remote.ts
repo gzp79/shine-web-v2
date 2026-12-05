@@ -87,8 +87,8 @@ export const queryCurrentUserInfo = query(async (): Promise<CurrentUser> => {
  *  - `401` means the session is gone and is answered as unauthenticated, never retried;
  *  - `5xx` mean a transient error and will be retried
  */
-export const refreshSession = command(async (): Promise<CurrentUser> => {
-    logAPI.log('refreshSession...');
+export const renewSession = command(async (): Promise<CurrentUser> => {
+    logAPI.log('renewSession...');
     const url = authApiRoutes.refreshSession();
     const { fetch } = getRequestEvent();
     const headers = getPassThroughHeaders();
@@ -97,14 +97,14 @@ export const refreshSession = command(async (): Promise<CurrentUser> => {
         const response = await fetch(url, { method: 'POST', headers });
         if (response.ok) {
             const user = await parseResponse(CurrentUserSchema, response);
-            logAPI.info('refreshSession completed');
+            logAPI.info('renewSession completed');
             return toCurrentUser(user);
         } else if (response.status == 401) {
-            logAPI.info('refreshSession failed with 401, the session is gone');
+            logAPI.info('renewSession failed with 401, the session is gone');
             return { authenticated: false };
         } else {
-            const err = await createFetchError(response, 'Failed to refresh session');
-            logAPI.error(`refreshSession failed, retry ${retry.current}/${retry.limit}`, err);
+            const err = await createFetchError(response, 'Failed to renew session');
+            logAPI.error(`renewSession failed, retry ${retry.current}/${retry.limit}`, err);
             if (response.status >= 500) {
                 return retry(err);
             } else {

@@ -32,7 +32,7 @@ test.beforeEach(async ({ page, mock }) => {
 test('inactive user expires without renewing and returns to login', async ({ page, mock }) => {
     const renewals: string[] = [];
     page.on('request', (request) => {
-        if (request.url().includes('/refreshSession')) renewals.push(request.url());
+        if (request.url().includes('/renewSession')) renewals.push(request.url());
     });
     await interceptIdentityAuthWithRedirect(page, 'errorUrl');
 
@@ -57,11 +57,11 @@ test('inactive user expires without renewing and returns to login', async ({ pag
 test('active user renews before expiry and stays authenticated past the original deadline', async ({ page, mock }) => {
     const renewals: string[] = [];
     page.on('request', (request) => {
-        if (request.url().includes('/refreshSession')) renewals.push(request.url());
+        if (request.url().includes('/renewSession')) renewals.push(request.url());
     });
     const heading = page.getByRole('heading', { level: 1, name: 'Account', exact: true });
 
-    const renewed = page.waitForResponse((response) => response.url().includes('/refreshSession'));
+    const renewed = page.waitForResponse((response) => response.url().includes('/renewSession'));
     await page.keyboard.press('Shift');
     await page.clock.runFor(2000);
     expect(renewals).toHaveLength(0);
@@ -81,11 +81,11 @@ test('active user renews before expiry and stays authenticated past the original
 test('renewed session expires once activity stops', async ({ page, mock }) => {
     const renewals: string[] = [];
     page.on('request', (request) => {
-        if (request.url().includes('/refreshSession')) renewals.push(request.url());
+        if (request.url().includes('/renewSession')) renewals.push(request.url());
     });
     await interceptIdentityAuthWithRedirect(page, 'errorUrl');
 
-    const renewed = page.waitForResponse((response) => response.url().includes('/refreshSession'));
+    const renewed = page.waitForResponse((response) => response.url().includes('/renewSession'));
     await page.keyboard.press('Shift');
     await page.clock.runFor(2500);
     expect((await renewed).ok()).toBe(true);
