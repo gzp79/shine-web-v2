@@ -286,10 +286,11 @@ data must opt out per request through `locals.allowUnauthorized`, otherwise they
 | 1   | Idle session expires without a renewal and lands on login with `login-expired`                                 | integration, `tests/integration/login/session-refresh.test.ts`       |
 | 2   | Active user renews before expiry and survives the original deadline                                            | integration, same file                                               |
 | 3   | A renewed session expires once activity stops                                                                  | integration, same file                                               |
+| 3b  | A `401` from the renewal ends the session; a `5xx` keeps it and the next try renews                            | integration, same file                                               |
 | 4   | `ttl` / `visible` reasons, retry of a failed visibility check, reactive TTL                                    | unit, `src/lib/utils/_auto-refresh.svelte.test.ts`                   |
 | 5   | A `401` from a query redirects to login with the caller's page as `returnUrl`; a `401` from a command does too | integration, `tests/integration/account/remote-unauthorized.test.ts` |
 
-Not covered: `sessionRefreshInterval`, a `401` or `5xx` from the renewal call, the request queue.
+Not covered: `sessionRefreshInterval`, the request queue.
 
 </details>
 

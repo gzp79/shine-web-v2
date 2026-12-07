@@ -12,7 +12,7 @@
 - **Framework:** Svelte 5 (runes) + SvelteKit 3
 - **Server:** Remote functions (`query`, `form`, `command`) — see the `svelte-remote-functions` skill
 - **CSS:** Tailwind 4 (semantic tokens)
-- **Testing:** Vitest (unit), Playwright (integration/E2E), Storybook 10 (visual tryout, plus
+- **Testing:** Vitest (unit), Playwright (integration/E2E), Storybook 11 (visual tryout, plus
   optional visual tests where Vitest/Playwright cannot cover it)
 - **Rendering:** CSR by default (`ssr = false` in root layout); individual pages can opt in with `export const ssr = true` in `+page.ts`
 

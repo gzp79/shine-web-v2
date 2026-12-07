@@ -1,6 +1,6 @@
 <script module lang="ts">
     import MockAuthContext from '#sb/MockAuthContext.svelte';
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import LogoutGuard from '#lib/account/LogoutGuard.svelte';
     import type { AuthenticatedCurrentUser } from '#lib/account/authContext.svelte';
     import App from '#lib/ui/app/App.svelte';

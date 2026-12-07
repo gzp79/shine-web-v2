@@ -1,6 +1,6 @@
 <script module lang="ts">
     import { lorem } from '#sb/lorem';
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import Typography, { variantList, weightList } from '#lib/ui/atoms/Typography.svelte';
     import Stack from '#lib/ui/atoms/layouts/Stack.svelte';
 

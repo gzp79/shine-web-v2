@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import { sizeList } from '#lib/ui/atoms';
     import PropertyList, { type DescriptionListItem } from '#lib/ui/atoms/data/PropertyList.svelte';
     import Button from '#lib/ui/atoms/input/Button.svelte';

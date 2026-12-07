@@ -1,6 +1,6 @@
 <script module lang="ts">
     import ColorSample from '#sb/ColorSample.svelte';
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import { actionColorList, containerColorList, dataColorList } from '#lib/ui/atoms';
 
     const { Story } = defineMeta({

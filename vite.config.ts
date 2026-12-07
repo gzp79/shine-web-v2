@@ -137,7 +137,9 @@ export default defineConfig({
                     async: true
                 }
             },
-            adapter: adapter(),
+            // The adapter wires in the Cloudflare Vite plugin, which would run dev SSR in workerd. The mock
+            // server (msw/node) and other Node-only dev code need Node, so only the build uses it.
+            adapter: isAppBuild ? adapter() : undefined,
             // Path aliases are declared as subpath imports in the package.json `imports` field
             experimental: {
                 remoteFunctions: true

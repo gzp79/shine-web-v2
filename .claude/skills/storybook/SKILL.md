@@ -1,11 +1,11 @@
 ---
 name: storybook
-description: Storybook 10 for visual component documentation. Use when writing or debugging .stories.svelte files for component showcases and design system documentation.
+description: Storybook 11 for visual component documentation. Use when writing or debugging .stories.svelte files for component showcases and design system documentation.
 ---
 
 # Storybook - Svelte CSF v5
 
-`storybook` 10.6 + `@storybook/sveltekit` + `@storybook/addon-svelte-csf` 5
+`storybook` 11 + `@storybook/sveltekit` (Svelte CSF is built in; stories import `defineMeta` from `@storybook/sveltekit`)
 
 Storybook is primarily for **visual tryout and documentation**. Reach for Vitest
 (`vitest-testing` skill) and Playwright (`playwright-testing` skill) first — but visual tests in
@@ -22,7 +22,7 @@ pnpm run build:storybook    # static build
 
 ```svelte
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import Button from '#lib/ui/atoms/input/Button.svelte';
 
     const { Story } = defineMeta({
