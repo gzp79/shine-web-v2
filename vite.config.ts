@@ -157,6 +157,7 @@ export default defineConfig({
         },
         reporters: isCI ? ['github-actions'] : ['default'],
         environment: 'happy-dom',
+        pool: 'vmThreads',
         setupFiles: ['@testing-library/jest-dom/vitest', './src/testing/vitest-setup.ts'],
         include: ['src/**/*.{test,spec}.{js,ts}'],
         exclude: [
