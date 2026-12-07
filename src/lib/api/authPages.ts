@@ -30,6 +30,7 @@ export const authPages = {
             params && {
                 email: params.email,
                 redirectUrl: `${config.webUrl}${params.redirectUrl}`,
+                pendingUrl: `${config.webUrl}/public/email-login`,
                 errorUrl: `${config.webUrl}/error`,
                 rememberMe: params.rememberMe,
                 captcha: params.captcha
