@@ -21,6 +21,8 @@ function redirectToErrorPage(errorDetail: string): void {
 
     redirectingToError = true;
     const returnUrl = currentLocationUrl();
+    // `errorPageUrl` resolves the route itself, which the rule cannot see through a function call.
+    // eslint-disable-next-line svelte/no-navigation-without-resolve
     void goto(errorPageUrl('internal-error', returnUrl), { state: { errorDetail } })
         .catch((e) => logAPI.error('Failed to navigate to the error page', e))
         .finally(() => (redirectingToError = false));
