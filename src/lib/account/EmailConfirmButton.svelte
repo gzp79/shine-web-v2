@@ -23,7 +23,7 @@
     import ErrorCard from '#lib/ui/components/cards/ErrorCard.svelte';
     import ZodField from '#lib/ui/components/forms/ZodField.svelte';
     import { createAppError, isAppError } from '#lib/utils';
-    import { startEmailChange, startEmailConfirmation } from './auth.remote';
+    import { startEmailChange, startEmailConfirmation } from './auth.commands';
 
     let { variant, disabled = false, onerror }: EmailConfirmButtonProps = $props();
 

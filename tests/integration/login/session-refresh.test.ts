@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/mock';
 import { interceptIdentityAuthWithRedirect } from '../../helpers/auth-intercept';
 import { simulateTabRefocus } from '../../helpers/page-lifecycle';
@@ -102,4 +103,56 @@ test('renewed session expires once activity stops', async ({ page, mock }) => {
     await expect(page).toHaveURL(/\/login\?/);
     expect(new URL(page.url()).searchParams.get('hint')).toBe('login-expired');
     expect(renewals).toHaveLength(1);
+});
+
+const inputs: Record<string, (page: Page) => Promise<void>> = {
+    keydown: (page) => page.keyboard.press('Shift'),
+    pointerdown: (page) => page.mouse.click(10, 10),
+    wheel: (page) => page.mouse.wheel(0, 50)
+};
+for (const [name, act] of Object.entries(inputs)) {
+    test(`${name} counts as activity and the session is renewed`, async ({ page }) => {
+        const renewed = page.waitForResponse((response) => response.url().includes('/renewSession'));
+        await act(page);
+        await page.clock.runFor(2500);
+        expect((await renewed).ok()).toBe(true);
+        await expect(page.getByText('RenewedGuest', { exact: true })).toBeVisible();
+    });
+}
+
+test('a renewal answered with 401 ends the session at once', async ({ page, mock }) => {
+    await interceptIdentityAuthWithRedirect(page, 'errorUrl');
+    await mock.remove('guestSessionRefresh');
+    await mock.add('sessionRefreshExpired');
+
+    await page.keyboard.press('Shift');
+    await page.clock.runFor(2500);
+
+    await expect(page).toHaveURL(/\/login\?/);
+    const url = new URL(page.url());
+    expect(url.searchParams.get('hint')).toBe('login-expired');
+    expect(url.searchParams.get('returnUrl')).toBe('/account');
+});
+
+test('a failing renewal keeps the session and the next try renews it', async ({ page, mock }) => {
+    const renewals: string[] = [];
+    page.on('response', (response) => {
+        if (response.url().includes('/renewSession')) renewals.push(response.url());
+    });
+    await mock.remove('guestSessionRefresh');
+    await mock.add('sessionRefreshUnavailable');
+
+    await page.keyboard.press('Shift');
+    await page.clock.runFor(2500);
+    await expect.poll(() => renewals.length).toBe(1);
+    // The failure keeps the last known user: no redirect, no error page.
+    await expect(page.getByText('SessionGuest', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/account$/);
+
+    await mock.remove('sessionRefreshUnavailable');
+    await mock.add('guestSessionRefresh', { remainingSessionTime: 6, name: 'RenewedGuest' });
+    await page.clock.runFor(2500);
+
+    await expect(page.getByText('RenewedGuest', { exact: true })).toBeVisible();
+    expect(renewals).toHaveLength(2);
 });

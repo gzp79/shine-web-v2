@@ -7,7 +7,8 @@
     import LoadingCard from '#lib/ui/components/cards/LoadingCard.svelte';
     import { type AppError } from '#lib/utils';
     import ActiveTokenItem from './ActiveTokenItem.svelte';
-    import { queryActiveTokens, revokeToken as revokeTokenCommand } from './auth.remote';
+    import { revokeToken as revokeTokenCommand } from './auth.commands';
+    import { queryActiveTokens } from './auth.remote';
 </script>
 
 <script lang="ts">

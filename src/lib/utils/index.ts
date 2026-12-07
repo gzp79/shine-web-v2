@@ -9,3 +9,4 @@ export * from './_auto-refresh.svelte';
 export * from './_retry';
 export * from './_url';
 export * from './_string';
+export * from './_remote';

@@ -2,6 +2,7 @@ import type { Handle, HandleFetch, HandleServerError } from '@sveltejs/kit/hooks
 import { getLocaleFromRequest } from '#lib/i18n';
 import { logAPI } from '#lib/loggers';
 import '#lib/prelude-math';
+import { redirectUnauthorizedRemote } from '#lib/server/utils/_unauthorized';
 import { getThemeFromRequest } from '#lib/theme';
 import { type AppError, IS_MOCK, VERBOSE_ERRORS, createAppError, describeError, isAppError } from '#lib/utils';
 
@@ -47,6 +48,7 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
     if (traceId) {
         event.locals.traceId = traceId;
     }
+    redirectUnauthorizedRemote(event, request, response);
     return response;
 };
 
@@ -55,6 +57,9 @@ export const handle: Handle = async ({ event, resolve }) => {
     event.locals.locale = await getLocaleFromRequest(event.cookies, event.request.headers);
 
     const response = await resolve(event);
+    if (event.locals.noStore) {
+        response.headers.set('Cache-Control', 'no-store');
+    }
     response.headers.set('X-Robots-Tag', 'noindex,nofollow,noarchive');
     if (event.locals.traceId) {
         response.headers.set(TRACE_ID_HEADER, event.locals.traceId);

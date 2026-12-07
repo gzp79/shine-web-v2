@@ -1,6 +1,6 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import { completeEmailOperation } from '#lib/account/auth.remote';
+    import { completeEmailOperation } from '#lib/account/auth.commands';
     import { getAuthenticatedUserContext } from '#lib/account/authContext.svelte';
     import { getLocaleContext } from '#lib/i18n';
     import { logUser } from '#lib/loggers';

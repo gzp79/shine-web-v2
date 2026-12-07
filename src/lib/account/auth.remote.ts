@@ -1,10 +1,30 @@
-import { command, getRequestEvent, query, requested } from '$app/server';
+import { command, getRequestEvent, query } from '$app/server';
 import z from 'zod';
 import { logAPI } from '#lib/loggers';
-import { CurrentUserSchema, ProviderSchema, authApiRoutes } from '#lib/server/api/authApiRoutes';
+import { CsrfTokenSchema, CurrentUserSchema, ProviderSchema, authApiRoutes } from '#lib/server/api/authApiRoutes';
 import { getPassThroughHeaders, sanitizedReturnUrl } from '#lib/server/utils';
 import { createFetchError, parseResponse, retryWithBackoff } from '#lib/utils';
 import type { CurrentUser } from './authContext.svelte';
+
+export const queryDeleteCsrfToken = query(async () => {
+    const { fetch, locals } = getRequestEvent();
+    locals.noStore = true;
+    const headers = getPassThroughHeaders();
+    headers.set('Cache-Control', 'no-store');
+    const response = await fetch(authApiRoutes.deleteCsrfToken(), {
+        method: 'GET',
+        headers,
+        cache: 'no-store'
+    });
+
+    if (!response.ok) {
+        const err = await createFetchError(response, 'Failed to get account deletion token');
+        logAPI.error('queryDeleteCsrfToken failed', err);
+        throw err;
+    }
+
+    return await parseResponse(CsrfTokenSchema, response);
+});
 
 export const queryExternalLoginProviders = query(async (): Promise<string[]> => {
     logAPI.log('getExternalLoginProviders...');
@@ -57,7 +77,8 @@ function toCurrentUser(user: z.infer<typeof CurrentUserSchema>): CurrentUser {
 export const queryCurrentUserInfo = query(async (): Promise<CurrentUser> => {
     logAPI.log('getCurrentUser...');
     const url = authApiRoutes.myInfo();
-    const { fetch } = getRequestEvent();
+    const { fetch, locals } = getRequestEvent();
+    locals.allowUnauthorized = true;
     const headers = getPassThroughHeaders();
     const params = new URLSearchParams({ method: 'full' });
 
@@ -90,7 +111,8 @@ export const queryCurrentUserInfo = query(async (): Promise<CurrentUser> => {
 export const renewSession = command(async (): Promise<CurrentUser> => {
     logAPI.log('renewSession...');
     const url = authApiRoutes.refreshSession();
-    const { fetch } = getRequestEvent();
+    const { fetch, locals } = getRequestEvent();
+    locals.allowUnauthorized = true;
     const headers = getPassThroughHeaders();
 
     return await retryWithBackoff(async (retry) => {
@@ -249,147 +271,5 @@ export const queryActiveTokens = query(async (): Promise<ActiveToken[]> => {
         const tokens = await parseResponse(ActiveTokensSchema, response);
         logAPI.log('getActiveTokens completed,', tokens);
         return tokens.tokens;
-    });
-});
-
-export const revokeToken = command(z.string(), async (tokenHash: string) => {
-    logAPI.log('revokeToken...');
-    const url = authApiRoutes.revokeToken(tokenHash);
-    const { fetch } = getRequestEvent();
-    const headers = getPassThroughHeaders();
-
-    await retryWithBackoff(async (retry) => {
-        const response = await fetch(url, {
-            method: 'DELETE',
-            headers
-        });
-
-        if (!response.ok) {
-            const err = await createFetchError(response, 'Failed to revoke token');
-            logAPI.error(`revokeToken failed, retry ${retry.current}/${retry.limit}`, err);
-            if (response.status >= 500) {
-                return retry(err);
-            } else {
-                throw err;
-            }
-        }
-
-        logAPI.log('revokeToken completed');
-    });
-
-    await requested(queryActiveTokens, 1).refreshAll();
-});
-
-export const unlinkIdentity = command(
-    z.object({
-        provider: z.string(),
-        providerUserId: z.string()
-    }),
-    async (params: { provider: string; providerUserId: string }) => {
-        logAPI.log('unlinkIdentity...', params);
-        const url = authApiRoutes.unlinkIdentity(params.provider, params.providerUserId);
-        const { fetch } = getRequestEvent();
-        const headers = getPassThroughHeaders();
-
-        await retryWithBackoff(async (retry) => {
-            const response = await fetch(url, {
-                method: 'DELETE',
-                headers
-            });
-
-            if (!response.ok) {
-                const err = await createFetchError(response, 'Failed to unlink identity');
-                logAPI.error(`unlinkIdentity failed, retry ${retry.current}/${retry.limit}`, err);
-                if (response.status >= 500) {
-                    return retry(err);
-                } else {
-                    throw err;
-                }
-            }
-
-            logAPI.log('unlinkIdentity completed');
-        });
-
-        await requested(queryLinkedIdentities, 1).refreshAll();
-    }
-);
-
-export const startEmailConfirmation = command(async () => {
-    logAPI.log('startEmailConfirmation...');
-    const url = authApiRoutes.startEmailConfirmationUrl();
-    const { fetch } = getRequestEvent();
-    const headers = getPassThroughHeaders();
-
-    return await retryWithBackoff(async (retry) => {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers
-        });
-
-        if (!response.ok) {
-            const err = await createFetchError(response, 'Failed to start email confirmation');
-            logAPI.error(`startEmailConfirmation failed, retry ${retry.current}/${retry.limit}`, err);
-            if (response.status >= 500) {
-                return retry(err);
-            } else {
-                throw err;
-            }
-        }
-
-        logAPI.log('startEmailConfirmation completed');
-    });
-});
-
-export const startEmailChange = command(z.email(), async (newEmail: string) => {
-    logAPI.log('startEmailChange...');
-    const url = authApiRoutes.startEmailChange();
-    const { fetch } = getRequestEvent();
-    const headers = getPassThroughHeaders();
-    headers.set('Content-Type', 'application/json');
-
-    return await retryWithBackoff(async (retry) => {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ email: newEmail })
-        });
-
-        if (!response.ok) {
-            const err = await createFetchError(response, 'Failed to start email change');
-            logAPI.error(`startEmailChange failed, retry ${retry.current}/${retry.limit}`, err);
-            if (response.status >= 500) {
-                return retry(err);
-            } else {
-                throw err;
-            }
-        }
-
-        logAPI.log('startEmailChange completed');
-    });
-});
-
-export const completeEmailOperation = command(z.string(), async (token: string) => {
-    logAPI.log('completeEmailOperation...');
-    const url = authApiRoutes.completeEmailOperation({ token });
-    const { fetch } = getRequestEvent();
-    const headers = getPassThroughHeaders();
-
-    return await retryWithBackoff(async (retry) => {
-        const response = await fetch(url, {
-            method: 'POST',
-            headers
-        });
-
-        if (!response.ok) {
-            const err = await createFetchError(response, 'Failed to complete email operation');
-            logAPI.error(`completeEmailOperation failed, retry ${retry.current}/${retry.limit}`, err);
-            if (response.status >= 500) {
-                return retry(err);
-            } else {
-                throw err;
-            }
-        }
-
-        logAPI.log('completeEmailOperation completed');
     });
 });

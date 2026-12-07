@@ -29,16 +29,6 @@ export type AuthenticatedUserContext = WithLoading & {
 
     /// Extends the session and updates the current user from the renewal response.
     renewSession: () => Promise<void>;
-
-    /// Forces a re-read of the session and reports whether it is still live. Resolves `false`
-    /// only when the server says the session is gone, and by then the guard is already
-    /// redirecting to login - so a caller that gets `false` should simply abandon what it was
-    /// about to do rather than report anything to the user.
-    ///
-    /// Never rejects: an unreachable identity server reports the last known state (`true` inside
-    /// the guard), so `false` means the server disowned the session, not that it was unreachable
-    /// - and if it did die, the backend rejects the caller's own request anyway.
-    revalidateSession: () => Promise<boolean>;
 };
 
 export function setAuthenticatedUserContext(ctx: AuthenticatedUserContext): void {

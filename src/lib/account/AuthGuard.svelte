@@ -65,15 +65,7 @@
             return currentUser.loading;
         },
         reloadUserInfo: () => currentUser.reloadUserInfo(),
-        renewSession: () => currentUser.renewSession(),
-        revalidateSession: async () => {
-            try {
-                await currentUser.reloadUserInfo();
-            } catch {
-                // Swallowed: a transport failure is not an evidence that the session died.
-            }
-            return currentUser.current?.authenticated === true;
-        }
+        renewSession: () => currentUser.renewSession()
     });
 
     provideUserStoreContext({

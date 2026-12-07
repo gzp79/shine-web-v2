@@ -71,14 +71,8 @@ export const authPages = {
         return joinURL(config.identityUrl, `auth/logout${queryString}`);
     },
 
-    deleteUserUrl(params?: { redirectUrl: string; confirmation: string }): string {
-        const queryString = toQueryString(
-            params && {
-                redirectUrl: `${config.webUrl}${params.redirectUrl}`,
-                errorUrl: `${config.webUrl}/error`,
-                confirmation: params.confirmation
-            }
-        );
-        return joinURL(config.identityUrl, `auth/delete${queryString}`);
+    /// Native POST form action; tokens, confirmation and redirect URLs belong in the body.
+    deleteUserUrl(): string {
+        return joinURL(config.identityUrl, 'auth/delete');
     }
 };

@@ -5,13 +5,17 @@
  * New: registry = { mockName: { factory: (params) => handler, defaultParams: {...} } }
  */
 import {
+    activeTokensUnauthorizedHandler,
     completeEmailOperationFailureHandler,
     completeEmailOperationHandler,
     defaultActiveSessions,
     defaultActiveTokens,
     defaultLinkedIdentities,
+    deleteCsrfTokenFailureHandler,
+    deleteCsrfTokenHandler,
     revokeTokenFailureHandler,
     revokeTokenHandler,
+    revokeTokenUnauthorizedHandler,
     startEmailChangeHandler,
     startEmailConfirmationHandler,
     unlinkIdentityHandler
@@ -62,8 +66,18 @@ export const registry = {
     defaultActiveSessions: { factory: () => defaultActiveSessions },
     defaultActiveTokens: { factory: () => defaultActiveTokens },
     defaultLinkedIdentities: { factory: () => defaultLinkedIdentities },
+    deleteCsrfToken: {
+        factory: (params: { token: string; ttl: number }) => deleteCsrfTokenHandler(params.token, params.ttl),
+        defaultParams: { token: 'mock-delete-csrf-token', ttl: 300 }
+    },
+    deleteCsrfTokenFailure: {
+        factory: (params: { status: number }) => deleteCsrfTokenFailureHandler(params.status),
+        defaultParams: { status: 503 }
+    },
     revokeTokenHandler: { factory: () => revokeTokenHandler },
     revokeTokenFailure: { factory: () => revokeTokenFailureHandler },
+    revokeTokenUnauthorized: { factory: () => revokeTokenUnauthorizedHandler },
+    activeTokensUnauthorized: { factory: () => activeTokensUnauthorizedHandler },
     unlinkIdentityHandler: { factory: () => unlinkIdentityHandler },
     startEmailConfirmationHandler: { factory: () => startEmailConfirmationHandler },
     startEmailChangeHandler: { factory: () => startEmailChangeHandler },

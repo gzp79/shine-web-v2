@@ -63,7 +63,7 @@ class BrowserCurrentUserStore extends WrappedPromise<CurrentUser> implements Cur
     private readonly _autoRefresh: AutoRefresh;
     private _lastIdentity: string | null = null;
     private _activeSinceRefresh = $state(false);
-    private _refreshing = $state(false);
+    private _inflight: { kind: 'read' | 'renew'; promise: Promise<void> } | null = null;
 
     constructor(options?: CurrentUserStoreOptions) {
         super();
@@ -118,7 +118,7 @@ class BrowserCurrentUserStore extends WrappedPromise<CurrentUser> implements Cur
     }
 
     get loading(): boolean {
-        return this._promise.loading || this._refreshing;
+        return this._promise.loading;
     }
 
     get error() {
@@ -139,21 +139,39 @@ class BrowserCurrentUserStore extends WrappedPromise<CurrentUser> implements Cur
 
     /// Re-reads user info without extending the session.
     reloadUserInfo() {
-        return this._promise.refresh();
+        return this._serialized('read', () => this._promise.refresh());
     }
 
     /// Extends the session and takes the answer as the current user.
-    async renewSession() {
-        this._activeSinceRefresh = false;
-        this._refreshing = true;
-        try {
-            this._promise.set(await renewSession());
-        } catch (err) {
-            this._activeSinceRefresh = true;
-            throw err;
-        } finally {
-            this._refreshing = false;
-        }
+    renewSession() {
+        return this._serialized('renew', async () => {
+            this._activeSinceRefresh = false;
+            try {
+                this._promise.set(await renewSession());
+            } catch (err) {
+                this._activeSinceRefresh = true;
+                throw err;
+            }
+        });
+    }
+
+    /// Keeps one session request in flight, so answers cannot arrive out of order and a stale read
+    /// cannot overwrite a newer renewal. A read joins whatever is running (a renewal answers with the
+    /// current user too), a renewal joins a renewal and otherwise waits for the running read, because
+    /// only a renewal extends the session.
+    private _serialized(kind: 'read' | 'renew', task: () => Promise<void>): Promise<void> {
+        const current = this._inflight;
+        if (current && (kind === 'read' || current.kind === kind)) return current.promise;
+
+        const promise: Promise<void> = (async () => {
+            // The result of the running read is not needed here, only that it is over.
+            if (current) await current.promise.catch(() => {});
+            await task();
+        })().finally(() => {
+            if (this._inflight?.promise === promise) this._inflight = null;
+        });
+        this._inflight = { kind, promise };
+        return promise;
     }
 }
 

@@ -82,7 +82,8 @@
         "deleteConfirmationTitle": "Fiók végleges törlése?",
         "deleteConfirmationQuestion": "Ez véglegesen törli a fiókodat és az összes kapcsolódó adatot. Ez a művelet nem vonható vissza.",
         "deleteConfirmationConfirmText": "Törlés",
-        "deleteConfirmationCancelText": "Mégsem"
+        "deleteConfirmationCancelText": "Mégsem",
+        "deleteRetryMessage": "Valami hiba történt. Kérjük, próbáld újra, a fiókod nem lett törölve."
     },
     "accountDeleted": {
         "title": "Fiók törölve",
