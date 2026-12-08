@@ -9,6 +9,12 @@ export const authApiRoutes = {
     myInfo() {
         return joinURL(config.identityUrl, 'api/auth/user/info');
     },
+    refreshSession() {
+        return joinURL(config.identityUrl, 'api/auth/user/session/refresh');
+    },
+    deleteCsrfToken() {
+        return joinURL(config.identityUrl, 'api/auth/user/csrf?purpose=delete-user');
+    },
 
     startEmailConfirmationUrl(): string {
         return joinURL(config.identityUrl, 'api/auth/user/email/confirm');
@@ -44,6 +50,11 @@ export const ProviderSchema = z.object({
     providers: z.array(z.string())
 });
 export type Provider = z.infer<typeof ProviderSchema>;
+
+export const CsrfTokenSchema = z.object({
+    token: z.string().min(1),
+    ttl: z.number().int().positive()
+});
 
 export const IdentityKindSchema = z.enum(['user']);
 export type IdentityKind = z.infer<typeof IdentityKindSchema>;

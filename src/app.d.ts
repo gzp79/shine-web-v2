@@ -30,6 +30,10 @@ declare global {
             locale: Locale;
             /// `x-trace-id` of the last backend response; echoed to the client by the `handle` hook.
             traceId?: string;
+            /// Indicates that the response should not be cached.
+            noStore?: boolean;
+            /// Indicates, the remote function handles an identity `401` itself.
+            allowUnauthorized?: boolean;
         }
 
         interface PageData {

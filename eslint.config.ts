@@ -74,6 +74,25 @@ export default [
         }
     },
     {
+        // Commands that need a session are used through their guarded wrappers, see `guarded` in src/lib/utils/_remote.ts.
+        files: ['src/**/*.{ts,svelte}'],
+        ignores: ['src/**/*.commands.ts'],
+        rules: {
+            '@typescript-eslint/no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: ['**/*.commands.remote'],
+                            message:
+                                'Import the command from the matching <feature>.commands.ts (add it there), so an expired session (401) sends the user to login.'
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    {
         files: ['**/*.stories.svelte', 'src/storybook/**', '.storybook/**/*.ts'],
         rules: {
             '@typescript-eslint/no-restricted-imports': [

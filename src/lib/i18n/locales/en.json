@@ -85,7 +85,8 @@
         "deleteConfirmationTitle": "Delete Account Permanently?",
         "deleteConfirmationQuestion": "This will permanently delete your account and all associated data. This action cannot be undone.",
         "deleteConfirmationConfirmText": "Delete",
-        "deleteConfirmationCancelText": "Cancel"
+        "deleteConfirmationCancelText": "Cancel",
+        "deleteRetryMessage": "Something went wrong. Please try again. Your account has not been deleted."
     },
     "accountDeleted": {
         "title": "Account Deleted",

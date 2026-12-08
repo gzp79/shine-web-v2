@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import LanguageMenu, { type LanguageMenuProps } from '#lib/i18n/LanguageMenu.svelte';
     import { DropdownGroup, DropdownItem, DropdownMenu, DropdownSeparator } from '#lib/ui/atoms/dropdown-menu';
 

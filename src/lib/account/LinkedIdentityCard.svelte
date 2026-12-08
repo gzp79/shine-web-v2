@@ -8,7 +8,8 @@
     import { type AppError } from '#lib/utils';
     import AddLinkButton from './AddLinkButton.svelte';
     import LinkedIdentityItem from './LinkedIdentityItem.svelte';
-    import { queryLinkedIdentities, unlinkIdentity as unlinkIdentityCommand } from './auth.remote';
+    import { unlinkIdentity as unlinkIdentityCommand } from './auth.commands';
+    import { queryLinkedIdentities } from './auth.remote';
 </script>
 
 <script lang="ts">

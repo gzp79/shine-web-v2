@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import Typography from '#lib/ui/atoms/Typography.svelte';
     import Box from '#lib/ui/atoms/layouts/Box.svelte';
     import Separator from '#lib/ui/atoms/layouts/Separator.svelte';

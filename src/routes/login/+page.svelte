@@ -275,7 +275,12 @@
                                     {pascalCase(provider)}
                                 </Button>
                             {/each}
-                            <EmailLoginButton disabled={disableButtons} {captcha} {rememberMe} />
+                            <EmailLoginButton
+                                disabled={disableButtons}
+                                {captcha}
+                                {rememberMe}
+                                redirectUrl={await redirectUrlQuery}
+                            />
                         </Box>
                         <Stack direction="row" alignment="center" justification="start" class="px-8 py-2 shrink">
                             <Switch bind:checked={rememberMe} id="rememberMe" />

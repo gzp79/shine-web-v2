@@ -17,3 +17,9 @@ allowBuilds:
 minimumReleaseAgeExclude:
     - '@types/node@26.3.0'
     - vite@8.2.2
+    - 'storybook@11.0.3'
+    - '@storybook/sveltekit@11.0.3'
+    - '@storybook/svelte@11.0.3'
+    - '@storybook/svelte-vite@11.0.3'
+    - '@storybook/builder-vite@11.0.3'
+    - 'eslint-plugin-storybook@11.0.3'

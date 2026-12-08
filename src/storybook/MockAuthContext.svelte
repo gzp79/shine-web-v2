@@ -15,8 +15,8 @@
         get loading() {
             return loading;
         },
-        refresh: () => Promise.resolve(),
-        revalidateSession: () => Promise.resolve(true)
+        reloadUserInfo: () => Promise.resolve(),
+        renewSession: () => Promise.resolve()
     });
 </script>
 

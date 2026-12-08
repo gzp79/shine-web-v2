@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 
 const IDENTITY_AUTH_PATTERN = '**/identity/auth/**';
 
@@ -19,11 +19,11 @@ const IDENTITY_AUTH_PATTERN = '**/identity/auth/**';
  */
 export async function interceptIdentityAuth(
     page: Page,
-    handler: (url: URL) => { redirect: string } | { status: number; body?: string } | undefined
+    handler: (url: URL, request: Request) => { redirect: string } | { status: number; body?: string } | undefined
 ) {
     await page.route(IDENTITY_AUTH_PATTERN, (route) => {
         const url = new URL(route.request().url());
-        const result = handler(url);
+        const result = handler(url, route.request());
 
         if (!result) {
             return route.abort();
@@ -31,7 +31,7 @@ export async function interceptIdentityAuth(
 
         if ('redirect' in result) {
             return route.fulfill({
-                status: 302,
+                status: route.request().method() === 'POST' ? 303 : 302,
                 headers: { Location: result.redirect }
             });
         }
@@ -45,11 +45,12 @@ export async function interceptIdentityAuth(
 
 /**
  * Intercept all identity server auth navigations and redirect to the
- * URL specified in the `redirectUrl` query parameter (standard behavior).
+ * URL specified in the `redirectUrl` query parameter or POST form field.
  */
 export async function interceptIdentityAuthWithRedirect(page: Page, paramName = 'redirectUrl') {
-    await interceptIdentityAuth(page, (url) => {
-        const redirectUrl = url.searchParams.get(paramName);
+    await interceptIdentityAuth(page, (url, request) => {
+        const params = request.method() === 'POST' ? new URLSearchParams(request.postData() ?? '') : url.searchParams;
+        const redirectUrl = params.get(paramName);
         if (redirectUrl) {
             return { redirect: redirectUrl };
         }

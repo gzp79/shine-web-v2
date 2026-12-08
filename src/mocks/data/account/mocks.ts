@@ -1,6 +1,19 @@
 import { HttpResponse, http } from 'msw/http';
 import { authApiRoutes } from '#lib/server/api/authApiRoutes';
 
+export const deleteCsrfTokenHandler = (token = 'mock-delete-csrf-token', ttl = 300) =>
+    http.get(authApiRoutes.deleteCsrfToken(), ({ request }) => {
+        if (new URL(request.url).searchParams.get('purpose') !== 'delete-user') {
+            return HttpResponse.json({ message: 'Invalid CSRF purpose' }, { status: 400 });
+        }
+        return HttpResponse.json({ token, ttl }, { headers: { 'Cache-Control': 'no-store' } });
+    });
+
+export const deleteCsrfTokenFailureHandler = (status: number) =>
+    http.get(authApiRoutes.deleteCsrfToken(), () =>
+        HttpResponse.json({ message: 'Failed to issue CSRF token' }, { status })
+    );
+
 const mockSessions = {
     sessions: [
         {
@@ -94,6 +107,14 @@ export const revokeTokenHandler = http.delete(authApiRoutes.revokeToken(':tokenH
 
 export const revokeTokenFailureHandler = http.delete(authApiRoutes.revokeToken(':tokenHash'), () => {
     return HttpResponse.json({ message: 'Failed to revoke token' }, { status: 500 });
+});
+
+export const activeTokensUnauthorizedHandler = http.get(authApiRoutes.activeTokens(), () => {
+    return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
+});
+
+export const revokeTokenUnauthorizedHandler = http.delete(authApiRoutes.revokeToken(':tokenHash'), () => {
+    return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
 });
 
 export const unlinkIdentityHandler = http.delete(authApiRoutes.unlinkIdentity(':provider', ':providerUserId'), () => {

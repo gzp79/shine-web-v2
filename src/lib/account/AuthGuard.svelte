@@ -64,15 +64,8 @@
         get loading(): boolean {
             return currentUser.loading;
         },
-        refresh: () => currentUser.refresh(),
-        revalidateSession: async () => {
-            try {
-                await currentUser.refresh();
-            } catch {
-                // Swallowed: a transport failure is not an evidence that the session died.
-            }
-            return currentUser.current?.authenticated === true;
-        }
+        reloadUserInfo: () => currentUser.reloadUserInfo(),
+        renewSession: () => currentUser.renewSession()
     });
 
     provideUserStoreContext({
@@ -92,7 +85,7 @@
 {:else if status === 'error'}
     <CenteredLayout>
         <ErrorCard error={currentUser.error}>
-            <Button disabled={currentUser.loading} onclick={() => currentUser.refresh()}>
+            <Button disabled={currentUser.loading} onclick={() => currentUser.reloadUserInfo()}>
                 {locale.t('common.refresh')}
             </Button>
         </ErrorCard>

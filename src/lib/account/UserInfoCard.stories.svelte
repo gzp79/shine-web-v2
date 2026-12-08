@@ -1,6 +1,6 @@
 <script module lang="ts">
     import MockAuthContext from '#sb/MockAuthContext.svelte';
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import LogoutGuard from '#lib/account/LogoutGuard.svelte';
     import type { AuthenticatedCurrentUser } from '#lib/account/authContext.svelte';
     import App from '#lib/ui/app/App.svelte';
@@ -13,7 +13,8 @@
         name: 'Jane Doe',
         email: 'jane@example.com',
         isEmailVerified: true,
-        createdAt: new Date('2024-01-15T10:30:00Z')
+        createdAt: new Date('2024-01-15T10:30:00Z'),
+        remainingSessionTime: 2100
     };
 
     const { Story } = defineMeta({

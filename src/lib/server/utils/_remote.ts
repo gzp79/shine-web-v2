@@ -117,6 +117,26 @@ export function throwRemoteHttpError(e: unknown, fallbackMessage = 'Remote servi
     throw error(502, detail);
 }
 
+/// Wraps the body of a remote `command`. SvelteKit forbids redirects from commands, so the central
+/// `401` to login redirect (see `redirectUnauthorizedRemote`) is switched off here and a dead session
+/// is reported as `error(401)`, which reaches the client with its status. The client re-checks the
+/// session and lets the auth guard navigate, see `guardSession` in `#lib/utils`.
+export function unauthorizedAsError<Args extends unknown[], Result>(
+    body: (...args: Args) => Promise<Result>
+): (...args: Args) => Promise<Result> {
+    return async (...args) => {
+        getRequestEvent().locals.allowUnauthorized = true;
+        try {
+            return await body(...args);
+        } catch (e) {
+            if (isAppError(e) && e.kind === 'fetch' && e.details?.status === 401) {
+                error(401, 'Session expired');
+            }
+            throw e;
+        }
+    };
+}
+
 /// Server-side gate for a caller-supplied return URL. Shares its rules with the client-side check
 /// in `sanitizeLocalUrl` — consumers that navigate to the result should apply it again, so a path
 /// that bypasses this layer still cannot redirect the user off-site.

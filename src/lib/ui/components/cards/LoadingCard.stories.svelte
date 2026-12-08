@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import { sizeList } from '#lib/ui/atoms';
     import Stack from '#lib/ui/atoms/layouts/Stack.svelte';
     import LoadingCard from '#lib/ui/components/cards/LoadingCard.svelte';

@@ -213,6 +213,21 @@ export const addLike = command(z.string(), async (id) => {
 `redirect()` is **not** allowed inside `command` — return `{ redirect: location }` and navigate on the
 client.
 
+### Commands and an expired session (this project)
+
+A `401` from the identity service means the session expired. Queries and forms are redirected to
+login centrally in `handleFetch`, but a command cannot redirect (`remote_command_redirect`). So a
+command that needs a session:
+
+1. lives in `<feature>.commands.remote.ts` (here `src/lib/account/auth.commands.remote.ts`) and wraps its body in `unauthorizedAsError(...)`
+   (`#lib/server/utils`), which turns the identity `401` into `error(401)`;
+2. is re-exported in `<feature>.commands.ts` (here `auth.commands.ts`) as `guarded(raw.name)` (`guarded` is a generic util in `#lib/utils`), which sends the user
+   to login on that `401` and keeps `.updates()`.
+
+Components import commands from `<feature>.commands.ts` only: eslint rejects any `*.commands.remote`
+import outside a `*.commands.ts` file, so a command that was not added there cannot be used. Commands that handle `401`
+themselves (`renewSession`) stay in `auth.remote.ts`. See `docs/account/user-session.md`.
+
 ## Single-flight Mutations
 
 Default: `form` invalidates **all** queries and loads; `command` invalidates **nothing**. Prefer
@@ -299,6 +314,7 @@ Do not echo `issues` to the client. `'unchecked'` in place of a schema disables 
 - ❌ `<input name="title">` in a remote form — use `fields.title.as('text')`
 - ❌ `data.get('title')` — the handler receives the parsed object
 - ❌ `redirect()` inside `command`
+- ❌ importing a `*.commands.remote` file from a component — use `<feature>.commands.ts`
 - ❌ `json()` / `text()` helpers — use `Response.json()` / `new Response()`
 
 ## Best Practices

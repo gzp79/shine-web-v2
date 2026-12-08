@@ -16,7 +16,7 @@ export const errorList = [
     'auth-register-email-conflict',
     'auth-register-external-id-conflict',
     'auth-not-confirmed',
-    'auth-email-login',
+    'auth-invalid-csrf',
     'external-missing-cookie',
     'external-invalid-nonce',
     'external-invalid-csrf',

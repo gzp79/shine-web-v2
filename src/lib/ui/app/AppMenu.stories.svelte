@@ -1,6 +1,6 @@
 <script module lang="ts">
     import MockApp from '#sb/MockApp.svelte';
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import { getAppMenuContext } from '#lib/ui/app/AppMenu.svelte';
     import AppCenteredLayout from '#lib/ui/app/CenteredLayout.svelte';
     import Typography from '#lib/ui/atoms/Typography.svelte';

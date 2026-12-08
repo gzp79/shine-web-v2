@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import { spacingList } from '#lib/ui/atoms';
     import Stack, { alignmentList, directionList, justificationList } from '#lib/ui/atoms/layouts/Stack.svelte';
 

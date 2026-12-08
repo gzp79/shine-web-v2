@@ -12,12 +12,13 @@
         disabled: boolean;
         captcha: string;
         rememberMe: boolean;
+        redirectUrl: string;
     };
     const emailSchema = z.email({ message: createTr('login.emailInvalidError') });
 </script>
 
 <script lang="ts">
-    let { disabled, captcha, rememberMe }: EmailLoginButtonProps = $props();
+    let { disabled, captcha, rememberMe, redirectUrl }: EmailLoginButtonProps = $props();
 
     let locale = getLocaleContext();
 
@@ -64,7 +65,7 @@
                     email: validatedEmail || '',
                     rememberMe,
                     captcha,
-                    redirectUrl: '/public/email-login'
+                    redirectUrl
                 })}
             >
                 {locale.t('login.emailSubmitButton')}

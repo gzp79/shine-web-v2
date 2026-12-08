@@ -1,6 +1,6 @@
 <script module lang="ts">
     import MockUserStore, { type MockLookup } from '#sb/MockUserStore.svelte';
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import type { CurrentUserLike } from '#lib/account/userStore.svelte';
     import ChatPong from './ChatPong.svelte';
 

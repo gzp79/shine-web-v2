@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import { defineMeta } from '@storybook/addon-svelte-csf';
+    import { defineMeta } from '@storybook/sveltekit';
     import { actionColorList, sizeList } from '#lib/ui/atoms';
     import Field from '#lib/ui/atoms/input/Field.svelte';
     import Switch from '#lib/ui/atoms/input/Switch.svelte';

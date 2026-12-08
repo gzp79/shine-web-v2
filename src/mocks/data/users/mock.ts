@@ -14,12 +14,33 @@ export const defaultGuestUser = http.get(authApiRoutes.myInfo(), () => {
     return HttpResponse.json(guestUser, { status: 200 });
 });
 
+export const sessionUserHandler = (remainingSessionTime: number, name = guestUser.name) =>
+    http.get(authApiRoutes.myInfo(), () => HttpResponse.json({ ...guestUser, remainingSessionTime, name }));
+
+export const guestSessionRefreshHandler = (
+    remainingSessionTime: number = guestUser.remainingSessionTime,
+    name = guestUser.name
+) => http.post(authApiRoutes.refreshSession(), () => HttpResponse.json({ ...guestUser, remainingSessionTime, name }));
+
 export const verifiedUserHandler = http.get(authApiRoutes.myInfo(), () => {
     return HttpResponse.json(verifiedUser, { status: 200 });
 });
 
 export const unverifiedUserHandler = http.get(authApiRoutes.myInfo(), () => {
     return HttpResponse.json(unverifiedUser, { status: 200 });
+});
+
+/** The session refresh answers with the current user info, here the verified user. */
+export const sessionRefreshHandler = http.post(authApiRoutes.refreshSession(), () => {
+    return HttpResponse.json({ ...verifiedUser, remainingSessionTime: 2100 }, { status: 200 });
+});
+
+export const sessionRefreshExpiredHandler = http.post(authApiRoutes.refreshSession(), () => {
+    return HttpResponse.json(unauthorized, { status: 401 });
+});
+
+export const sessionRefreshUnavailableHandler = http.post(authApiRoutes.refreshSession(), () => {
+    return HttpResponse.json({ error: 'unavailable' }, { status: 503 });
 });
 
 /** Resolves any id to a stable, readable name so batching is observable in mock runs. */
