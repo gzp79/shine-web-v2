@@ -1,11 +1,9 @@
+// Copied from shine-services/client/game-bindings by `pnpm sync:shared`. Do not edit here.
+import type { ChatCommand as ChatCommandType, ChatState as ChatStateType } from '../generated/postcard-bindings';
+import { CHAT_MAX_TEXT_BYTES, CHAT_WINDOW } from '../generated/snapshots';
 import { uuidToBytes, wireCodec } from './codec';
-import type {
-    ChatCommand as ChatCommandType,
-    ChatState as ChatStateType
-} from './generated/postcard-bindings/index.js';
-import { CHAT_MAX_TEXT_BYTES, CHAT_WINDOW } from './generated/snapshots';
 
-export type { ChatMessage } from './generated/postcard-bindings/index.js';
+export type { ChatMessage } from '../generated/postcard-bindings';
 export { CHAT_MAX_TEXT_BYTES, CHAT_WINDOW };
 
 export type ChatState = ChatStateType;

@@ -1,8 +1,11 @@
 <script lang="ts">
     import { config } from '#config';
+    import type { HubStatus, StreamHub } from '#shared/stream-client';
+    import { onDestroy } from 'svelte';
     import { queryGameAssetManifest } from '#lib/assets/assets.remote';
-    import { type StreamHub, getBuilderStreamHubContext } from '#lib/builder/streamHub';
-    import { gameInputGate } from '#lib/game';
+    import { getBuilderHubContext } from '#lib/builder/hub.svelte';
+    import { SceneMount, gameInputGate } from '#lib/game';
+    import { getLocaleContext } from '#lib/i18n';
     import { logGame } from '#lib/loggers';
     import { getAppMenuContext } from '#lib/ui/app/AppMenu.svelte';
     import CenteredLayout from '#lib/ui/app/CenteredLayout.svelte';
@@ -10,6 +13,7 @@
     import Button from '#lib/ui/atoms/input/Button.svelte';
     import ErrorCard from '#lib/ui/components/cards/ErrorCard.svelte';
     import LoadingCard from '#lib/ui/components/cards/LoadingCard.svelte';
+    import { ChatBubble } from '#lib/ui/components/chat';
     import { fireAndForget } from '#lib/utils';
     import type { PageData } from './$types';
 
@@ -18,6 +22,7 @@
         dispose(): void;
         setInputEnabled(enabled: boolean): void;
     };
+    const sceneMount = new SceneMount();
     type AssetCatalog = {
         list(): { name: string; kind: string }[];
         url(name: string): string;
@@ -36,12 +41,17 @@
     const { data }: { data: PageData } = $props();
 
     const appMenu = getAppMenuContext();
-    const streamHub = getBuilderStreamHubContext();
+    const locale = getLocaleContext();
+    const builderHub = getBuilderHubContext();
+    const streamHub: StreamHub = builderHub;
+
+    let hubStatus = $state.raw<HubStatus>(builderHub.status);
+    $effect(() => builderHub.onChange(() => (hubStatus = builderHub.status)));
 
     let container: HTMLElement;
-    let handle = $state<SceneHandle | null>(null);
     let error = $state<unknown>(null);
     let running = $state(false);
+    let loading = $state(false);
     let retry = $state(0);
     let retrying = $state(false);
     let scene = $state<string>('');
@@ -67,6 +77,7 @@
                 label: entry.title,
                 icon: scene === entry.id ? Check : undefined,
                 action: () => {
+                    if (loading || !running) return;
                     scene = entry.id;
                     location.hash = entry.id;
                 }
@@ -75,24 +86,27 @@
         return () => unregisters.forEach((fn) => fn());
     });
 
-    // Load/reload scene whenever it changes
+    // Load/reload scene whenever it changes; a late import cannot install after cancellation.
     $effect(() => {
+        const mount = sceneMount.begin();
         let cancelled = false;
+        loading = true;
+        running = false;
         fireAndForget(
-            () => run(scene, retry, () => cancelled),
+            () => run(scene, retry, () => cancelled, mount),
             (err) => logGame.error('scene failed', err)
         );
         return () => {
             cancelled = true;
-            handle?.dispose();
-            handle = null;
+            mount.cancel();
+            loading = false;
             running = false;
         };
     });
 
-    $effect(() => {
-        handle?.setInputEnabled(!gameInputGate.suspended);
-    });
+    $effect(() => sceneMount.setInputEnabled(!gameInputGate.suspended));
+
+    onDestroy(() => sceneMount.dispose());
 
     async function buildAssetCatalog(): Promise<AssetCatalog> {
         const { links } = await queryGameAssetManifest();
@@ -106,7 +120,7 @@
         };
     }
 
-    async function run(s: string, attempt: number, isCancelled: () => boolean) {
+    async function run(s: string, attempt: number, isCancelled: () => boolean, mount: ReturnType<SceneMount['begin']>) {
         running = false;
         try {
             logGame.info(`importing ${data.jsUrl}`);
@@ -127,25 +141,24 @@
                 streamHub,
                 onError: (fatalError) => {
                     if (isCancelled()) return;
-                    handle = null;
-                    running = false;
                     error = fatalError;
+                    running = false;
                     retrying = false;
                 }
             });
-            if (isCancelled()) {
-                next.dispose();
-                return;
-            }
-            handle = next;
+            if (!mount.install(next)) return;
+            sceneMount.setInputEnabled(!gameInputGate.suspended);
+            if (isCancelled()) return;
             error = null;
             running = true;
+            loading = false;
             retrying = false;
             logGame.info('scene running');
         } catch (err) {
             if (isCancelled()) return;
             logGame.error('scene failed', err);
             error = err;
+            loading = false;
             retrying = false;
         }
     }
@@ -159,6 +172,14 @@
 
 <CenteredLayout padding={0}>
     <div class="relative w-full h-full">
+        {#if hubStatus.state === 'replaced' || hubStatus.state === 'closed'}
+            <div class="absolute left-2 top-2 z-20">
+                <ChatBubble
+                    content={locale.t(hubStatus.state === 'replaced' ? 'connection.replaced' : 'connection.offline')}
+                    align="center"
+                />
+            </div>
+        {/if}
         {#if error}
             <div class="absolute inset-0 flex items-center justify-center">
                 <ErrorCard {error}>

@@ -1,9 +1,10 @@
-import { wireCodec } from './codec';
+// Copied from shine-services/client/game-bindings by `pnpm sync:shared`. Do not edit here.
 import type {
     PixelMapCommand as PixelMapCommandType,
     PixelMapState as PixelMapStateType
-} from './generated/postcard-bindings/index.js';
-import { PIXEL_MAP_COLORS, PIXEL_MAP_HEIGHT, PIXEL_MAP_WIDTH } from './generated/snapshots';
+} from '../generated/postcard-bindings';
+import { PIXEL_MAP_COLORS, PIXEL_MAP_HEIGHT, PIXEL_MAP_WIDTH } from '../generated/snapshots';
+import { wireCodec } from './codec';
 
 export { PIXEL_MAP_COLORS, PIXEL_MAP_HEIGHT, PIXEL_MAP_WIDTH };
 

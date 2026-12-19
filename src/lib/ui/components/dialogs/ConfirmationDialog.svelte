@@ -86,9 +86,9 @@
         {/if}
 
         {#if typeof confirm === 'string'}
-            <Button bind:ref={confirmElement} color="secondary" {...confirmStyle} {...confirmBtnAction as ButtonProps}
-                >{confirm}</Button
-            >
+            <Button bind:ref={confirmElement} color="secondary" {...confirmStyle} {...confirmBtnAction as ButtonProps}>
+                {confirm}
+            </Button>
         {:else}
             {@render confirm({
                 class: confirmStl.class,

@@ -1,7 +1,7 @@
 {
     "extends": "$app/tsconfig",
     "include": ["src", "tests", "*"],
-    "exclude": ["node_modules", "src/lib/game-bindings/generated/**/*.js"],
+    "exclude": ["node_modules", "src/shared/game-bindings/generated/**/*.js"],
     "compilerOptions": {
         "rewriteRelativeImportExtensions": true,
         "allowJs": true,
@@ -19,6 +19,9 @@
         // so the extensionless specifiers used across the codebase need these paths.
         "paths": {
             "#lib/*": ["./src/lib/*"],
+            "#shared/*": ["./src/shared/*"],
+            "#shared/game-bindings": ["./src/shared/game-bindings/index.ts"],
+            "#shared/stream-client": ["./src/shared/stream-client/index.ts"],
             "#mocks/*": ["./src/mocks/*"],
             "#sb/*": ["./src/storybook/*"],
             "#testing": ["./src/testing"],

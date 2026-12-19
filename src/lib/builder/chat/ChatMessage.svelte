@@ -2,7 +2,7 @@
     import UserName from '#lib/account/UserName.svelte';
     import { getLocaleContext } from '#lib/i18n';
     import { ChatBubble } from '#lib/ui/components/chat';
-    import type { ChatEntry } from './chatReplica';
+    import type { ChatEntry } from './chatStream.svelte';
 
     export type ChatMessageProps = {
         message: ChatEntry;

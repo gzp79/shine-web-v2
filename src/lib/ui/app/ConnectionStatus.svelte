@@ -1,10 +1,10 @@
 <script module lang="ts">
-    import type { SocketStatus } from '#lib/builder/resilientWebSocket.svelte';
+    import type { HubStatus } from '#shared/stream-client';
     import { createContext } from '#lib/ui/utils';
 
     /** Live status a descendant region publishes for the app-shell indicator to reflect. */
     export type ConnectionStatusSource = {
-        readonly status: SocketStatus;
+        readonly status: HubStatus['state'];
         /** Unread chat messages: shown as a dot on the indicator. */
         readonly hasUnread: boolean;
         /** Opens the chat. */
@@ -63,9 +63,13 @@
     const label = $derived(
         status === 'connecting' || status === 'reconnecting'
             ? locale.t('connection.connecting')
-            : status === 'connected'
+            : status === 'live'
               ? locale.t('connection.online')
-              : locale.t('connection.offline')
+              : status === 'replaced'
+                ? locale.t('connection.replaced')
+                : status === 'closed'
+                  ? locale.t('connection.offline')
+                  : locale.t('connection.connecting')
     );
 </script>
 
@@ -79,7 +83,7 @@
     >
         {#if status === 'connecting' || status === 'reconnecting'}
             <ConnectionConnecting class="animate-spin" />
-        {:else if status === 'connected'}
+        {:else if status === 'live'}
             <ConnectionOnline />
         {:else}
             <ConnectionOffline />
