@@ -1,6 +1,6 @@
 import z from 'zod';
+import type { ServerFrame } from '#lib/builder/hub.svelte';
 import { CHAT_MAX_TEXT_BYTES, CHAT_WINDOW, ChatCommand, ChatState, uuidFromBytes } from '#lib/game-bindings';
-import type { ServerFrame } from '../hub.svelte';
 
 /** A chat message as the room shows it. */
 export type ChatEntry = {

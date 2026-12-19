@@ -250,7 +250,7 @@ The game is a Rust→wasm client living in `shine-services/client/web`. It is **
 there and **served** by the `start mocked services` task, which runs an HTTPS static
 file server on `https://game.local.scytta.com:8092`. The web app fetches
 `/latest.json` → `{ "version": "<v>" }`, then dynamically imports
-`/<v>/shine-web.js` (the wasm is inlined into that bundle).
+`/<v>/shine-web.js`. The entry can load code-split chunks from the same versioned directory; the bundle's WASM loading also needs its emitted assets served there.
 
 The mock emulates the deployed bucket: it serves `client/web/dist` directly, and
 synthesizes `/latest.json` (version `custom`) and the `/custom/...` version prefix
@@ -263,7 +263,7 @@ cd ../shine-services
 cd client/web
 pnpm i
 pnpm build:wasm    # wasm-pack build ../../crates/shine-game --target web
-pnpm build         # -> client/web/dist/{shine-web.js, shine_game_bg.wasm}
+pnpm build         # -> client/web/dist/shine-web.js plus code-split chunks and emitted wasm assets
 cd ../..
 
 # 2. Start the mocks (serves the game on :8092), or use the VS Code task

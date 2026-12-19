@@ -141,7 +141,8 @@
     "connection": {
         "connecting": "Csatlakozás…",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "replaced": "Egy másik lapon megnyitva"
     },
     "chat": {
         "chat": "Csevegés",
@@ -154,6 +155,11 @@
         "syncing": "Szinkronizálás…",
         "reconnecting": "Újracsatlakozás…",
         "unsynced": "A csevegés nem érhető el, újrapróbálkozás…",
+        "denied": "Nincs jogosultságod ehhez a csevegéshez.",
+        "replaced": "A kapcsolatot egy másik lap váltotta fel.",
+        "closed": "A munkamenet véget ért. A folytatáshoz jelentkezz be újra.",
+        "warning": "A szerver korlátozza az üzeneteket. Lassíts.",
+        "unsupportedText": "A csevegés jelenleg csak az alapvető angol karaktereket támogatja.",
         "placeholder": "Írj üzenetet…",
         "send": "Küldés",
         "server": "szerver"

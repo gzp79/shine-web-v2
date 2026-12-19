@@ -144,7 +144,8 @@
     "connection": {
         "connecting": "Connecting…",
         "online": "Online",
-        "offline": "Offline"
+        "offline": "Offline",
+        "replaced": "Opened in another tab"
     },
     "chat": {
         "chat": "Chat",
@@ -157,6 +158,11 @@
         "syncing": "Syncing…",
         "reconnecting": "Reconnecting…",
         "unsynced": "The chat is unavailable, retrying…",
+        "denied": "You don’t have permission to access this chat.",
+        "replaced": "This connection was replaced in another tab.",
+        "closed": "The session ended. Sign in again to continue.",
+        "warning": "The server is limiting messages. Please slow down.",
+        "unsupportedText": "Only basic English characters are supported in chat right now.",
         "placeholder": "Type a message…",
         "send": "Send",
         "server": "server"

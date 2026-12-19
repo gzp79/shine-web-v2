@@ -18,6 +18,8 @@
         size?: Size;
         /** Bindable current input value. */
         value?: string;
+        /** Optional inline validation message. */
+        error?: string | null;
         class?: ClassValue;
     };
 </script>
@@ -31,6 +33,7 @@
         color = 'primary',
         size = 'md',
         value = $bindable(''),
+        error = null,
         class: className
     }: ChatInputProps = $props();
 
@@ -64,3 +67,6 @@
     />
     <Button type="button" disabled={!canSend} onclick={submit}>{sendLabel}</Button>
 </InputGroup>
+{#if error}
+    <p class="mt-1 text-sm text-danger-2" role="status">{error}</p>
+{/if}

@@ -5,7 +5,7 @@ import { retryWithBackoff } from '#lib/utils';
 
 const VersionSchema = z.object({ version: z.string() });
 
-// The wasm is inlined into shine-web.js, so only the JS bundle URL is needed client-side.
+// The entry and its code-split chunks load client-side from the same versioned bundle directory.
 async function fetchGameJsUrl(): Promise<string> {
     return retryWithBackoff(async (retry) => {
         const res = await fetch(`${config.gameUrl}/latest.json`);

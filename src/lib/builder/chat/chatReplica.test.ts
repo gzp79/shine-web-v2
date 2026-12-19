@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import type { ServerFrame } from '#lib/builder/hub.svelte';
 import { CHAT_MAX_TEXT_BYTES, CHAT_WINDOW, ChatCommand, ChatState, uuidToBytes } from '#lib/game-bindings';
-import type { ServerFrame } from '../hub.svelte';
 import { ChatReplica } from './chatReplica';
 
 const ME = '00000000-0000-0000-0000-00000000000a';

@@ -29,6 +29,9 @@
     {#if chat.state !== 'live'}
         <ChatBubble content={locale.t(`chat.${chat.state}`)} align="center" />
     {/if}
+    {#if chat.warning}
+        <ChatBubble content={locale.t('chat.warning')} align="center" />
+    {/if}
 
     <div class="shrink-0">
         <ChatInput
@@ -36,6 +39,7 @@
             disabled={!chat.canSend}
             placeholder={locale.t('chat.placeholder')}
             sendLabel={locale.t('chat.send')}
+            error={chat.error === 'unsupportedText' ? locale.t('chat.unsupportedText') : null}
         />
     </div>
 </Stack>

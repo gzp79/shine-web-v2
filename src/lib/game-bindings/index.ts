@@ -1,8 +1,9 @@
-// Typed access to the stream commands and snapshots of the builder service: the generated postcard
-// serializers (`generated/`) and the helpers over them.
-//
-// `generated/` is written by `pnpm gen:game-bindings` of the `shine-services` repo, see README.md.
+// Copied from shine-services/client/game-bindings by `pnpm sync:shared`. Do not edit here.
 
-export * from './chat';
-export * from './codec';
-export * from './pixel-map';
+// Typed access to the stream commands and snapshots of the builder service: the generated postcard
+// serializers (`generated/`, written by `pnpm gen:game-bindings`) and the helpers over them (`src/`).
+
+export * from './src/chat';
+export * from './src/chat-replay';
+export * from './src/codec';
+export * from './src/pixel-map';

@@ -4,20 +4,7 @@ export {
     builderHubUrl,
     provideBuilderHubContext,
     getBuilderHubContext,
-    type BuilderHubOptions,
-    type ConnectedHandler,
-    type DisconnectedHandler,
-    type ServerFrame,
-    type FrameHandler
+    type BuilderHubOptions
 } from './hub.svelte';
-export { type SocketStatus, socketStatusList } from './resilientWebSocket.svelte';
-
-export {
-    BuilderStreamHub,
-    provideBuilderStreamHubContext,
-    getBuilderStreamHubContext,
-    type StreamHub,
-    type StreamListener,
-    type StreamSubscription,
-    type StreamTransport
-} from './streamHub';
+export { type HubStatus, type StreamHub, type StreamListener, type StreamSubscription } from '#lib/stream-client';
+export { provideBuilderStreamHubContext, getBuilderStreamHubContext } from './streamHub';

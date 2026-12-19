@@ -1,10 +1,11 @@
-import { type Result, type Type, deserialize, serialize } from './generated/postcard-bindings/index.js';
+// Copied from shine-services/client/game-bindings by `pnpm sync:shared`. Do not edit here.
+import { type Result, type Type, deserialize, serialize } from '../generated/postcard-bindings';
 
 // Wire encodings shared by the stream helpers. Commands and snapshot data travel as base64 of their postcard bytes.
 
 export function toBase64(bytes: Uint8Array): string {
     let binary = '';
-    for (const byte of bytes) binary += String.fromCharCode(byte);
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i] ?? 0);
     return btoa(binary);
 }
 
