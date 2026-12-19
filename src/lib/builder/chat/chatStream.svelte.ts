@@ -1,4 +1,3 @@
-import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { ChatCommand, type ChatState, chatReplay, uuidFromBytes } from '#shared/game-bindings';
 import {
     type DisconnectInfo,
@@ -10,6 +9,7 @@ import {
 } from '#shared/stream-client';
 import type { StreamHub } from '#shared/stream-client';
 import { isConnectionClosedError } from '#shared/stream-client/stream-hub';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logAPI } from '#lib/loggers';
 import { CHAT_CMD_BURST, CHAT_CMD_PING, CHAT_CMD_STORM } from '#lib/utils';
 import { type ChatCommands, type ChatDisplay, type ChatPresentation, createChatCommands } from './chatCommands';
