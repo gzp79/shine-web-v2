@@ -398,7 +398,7 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
 
 function toBase64(bytes: Uint8Array): string {
     let binary = '';
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i] ?? 0);
     return btoa(binary);
 }
 

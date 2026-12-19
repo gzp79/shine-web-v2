@@ -3,6 +3,7 @@
     import { getAuthenticatedUserContext } from '#lib/account/authContext.svelte';
     import ChatPanel from '#lib/builder/chat/ChatPanel.svelte';
     import { provideBuilderHubContext } from '#lib/builder/hub.svelte';
+    import { provideBuilderStreamHubContext } from '#lib/builder/streamHub';
     import { getLocaleContext } from '#lib/i18n';
     import { logAPI } from '#lib/loggers';
     import CenteredLayout from '#lib/ui/app/CenteredLayout.svelte';
@@ -25,6 +26,7 @@
                 .catch((error: unknown) => logAPI.error('[hub] session revalidation failed', error));
         }
     });
+    provideBuilderStreamHubContext();
 
     let chatOpen = $state(false);
     let chatPanel = $state<ChatPanel>();

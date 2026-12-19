@@ -5,6 +5,9 @@
     "type": "module",
     "imports": {
         "#lib/*": "./src/lib/*",
+        "#shared/*": "./src/shared/*",
+        "#shared/game-bindings": "./src/shared/game-bindings/index.ts",
+        "#shared/stream-client": "./src/shared/stream-client/index.ts",
         "#mocks/*": "./src/mocks/*",
         "#sb/*": "./src/storybook/*",
         "#testing": "./src/testing/index.ts",

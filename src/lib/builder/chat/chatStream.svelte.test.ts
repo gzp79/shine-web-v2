@@ -1,7 +1,7 @@
+import { ChatCommand } from '#shared/game-bindings';
+import type { DisconnectInfo, HubStatus, StreamHub, StreamListener, StreamSubscription } from '#shared/stream-client';
 import { testInEffectRoot } from '#testing';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { ChatCommand, type ChatMessage, uuidToBytes } from '#lib/game-bindings';
-import type { DisconnectInfo, HubStatus, StreamHub, StreamListener, StreamSubscription } from '#lib/stream-client';
 import { type ChatCommands, type ChatPresentation } from './chatCommands';
 import { CHAT_STREAM_ID, ChatStream } from './chatStream.svelte';
 
@@ -102,18 +102,6 @@ function liveChat(commands: ChatCommands = plainCommands): { hub: FakeStreamHub;
     fixture.hub.connect();
     fixture.hub.receive(syncFrame());
     return fixture;
-}
-
-function view(chat: ChatStream): { messages: ChatMessage[]; state: string } {
-    return {
-        messages: chat.messages.map(({ id: messageId, from, text, edited }) => ({
-            id: uuidToBytes(messageId),
-            userId: uuidToBytes(from),
-            text,
-            edited
-        })),
-        state: chat.state
-    };
 }
 
 describe('ChatStream shared session', () => {

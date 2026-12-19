@@ -1,9 +1,9 @@
-import type { StreamHub } from '#lib/stream-client';
+import type { StreamHub } from '#shared/stream-client';
 import { createContext } from '#lib/ui/utils';
 import { getBuilderHubContext } from './hub.svelte';
 
 /** The website's stream contract is the shared, host-owned connection. */
-export type { StreamHub, StreamListener, StreamSubscription } from '#lib/stream-client';
+export type { StreamHub, StreamListener, StreamSubscription } from '#shared/stream-client';
 export type StreamTransport = StreamHub;
 
 const context = createContext<StreamHub>('BuilderStreamHubContext');

@@ -15,7 +15,8 @@
     "project": ["src/**/*.{ts,svelte}"],
     "ignore": [
         "src/generated/**",
-        "src/lib/stream-client/**",
+        "src/shared/stream-client/**",
+        "src/shared/game-bindings/generated/**",
         "src/lib/ui/utils/DebugCssVar.svelte",
         "src/lib/ui/utils/QueryStatus.svelte",
         "src/storybook/mock-remote.svelte.ts",

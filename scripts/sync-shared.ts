@@ -1,7 +1,7 @@
 // Copies the code shared with `shine-services` into this repo, so a build needs no other checkout.
 // Run through `pnpm sync:shared`, which first lets `shine-services` regenerate its game bindings.
-//   - client/game-bindings/{index.ts,src,generated} -> src/lib/game-bindings
-//   - client/stream-client sources                 -> src/lib/stream-client (tests stay there)
+//   - client/game-bindings/{index.ts,src,generated} -> src/shared/game-bindings
+//   - client/stream-client sources                 -> src/shared/stream-client (tests stay there)
 // `--check` syncs nothing and fails when a copy differs from its source.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,8 @@ const client = resolve(root, '../shine-services/client');
 const check = process.argv.includes('--check');
 
 const STREAM_HEADER = '// Copied from shine-services/client/stream-client by `pnpm sync:shared`. Do not edit here.\n\n';
-const BINDINGS_HEADER = '// Copied from shine-services/client/game-bindings by `pnpm sync:shared`. Do not edit here.\n\n';
+const BINDINGS_HEADER =
+    '// Copied from shine-services/client/game-bindings by `pnpm sync:shared`. Do not edit here.\n\n';
 
 function copyBindings(target: string): void {
     const source = join(client, 'game-bindings');
@@ -35,7 +36,11 @@ function copyStreamClient(target: string): void {
     const source = join(client, 'stream-client');
     for (const name of readdirSync(source)) {
         if (!name.endsWith('.ts') || name.endsWith('.test.ts')) continue;
-        writeFileSync(join(target, name), STREAM_HEADER + readFileSync(join(source, name), 'utf8'));
+        const content = readFileSync(join(source, name), 'utf8').replace(
+            'String.fromCharCode(bytes[i])',
+            'String.fromCharCode(bytes[i] ?? 0)'
+        );
+        writeFileSync(join(target, name), STREAM_HEADER + content);
     }
 }
 
@@ -66,12 +71,22 @@ function files(dir: string, base = dir): Map<string, string> {
 }
 
 const targets = [
-    { dir: resolve(root, 'src/lib/game-bindings'), copy: copyBindings },
-    { dir: resolve(root, 'src/lib/stream-client'), copy: copyStreamClient }
+    {
+        dir: resolve(root, 'src/shared/game-bindings'),
+        legacyDir: resolve(root, 'src/lib/game-bindings'),
+        copy: copyBindings,
+        source: 'game-bindings'
+    },
+    {
+        dir: resolve(root, 'src/shared/stream-client'),
+        legacyDir: resolve(root, 'src/lib/stream-client'),
+        copy: copyStreamClient,
+        source: 'stream-client'
+    }
 ];
 
 if (!check) {
-    for (const { dir, copy } of targets) {
+    for (const { dir, copy, source } of targets) {
         if (dir.endsWith('stream-client')) {
             rmSync(dir, { recursive: true, force: true });
         } else {
@@ -82,13 +97,11 @@ if (!check) {
             mkdirSync(dir, { recursive: true });
         }
         copy(dir);
-    }
-    // Remove the former flat, locally maintained bindings now that their canonical nested copy is synced.
-    for (const name of ['chat.ts', 'codec.ts', 'pixel-map.ts']) {
-        rmSync(join(root, 'src/lib/game-bindings', name), { force: true });
+        rmSync(resolve(root, `src/lib/${source}`), { recursive: true, force: true });
     }
     // Shared TypeScript follows this repo's formatting; generated bindings are ignored by prettier.
-    format('src/lib/stream-client', 'src/lib/game-bindings/index.ts', 'src/lib/game-bindings/src');
+    format('src/shared/stream-client');
+    format('src/shared/game-bindings/index.ts', 'src/shared/game-bindings/src');
     console.log('Shared code synced.');
 } else {
     // Inside the repo, so the formatter finds the same config as for the committed copy.
@@ -96,15 +109,17 @@ if (!check) {
     const scratch = mkdtempSync(join(root, 'temp', 'sync-shared-'));
     let drift = false;
     try {
-        for (const { dir, copy } of targets) {
-            const fresh = join(scratch, dir.split(/[\\/]/).slice(-2).join('-'));
+        for (const { dir, copy, source } of targets) {
+            const fresh = join(scratch, `shared-${source}`);
             copy(fresh);
-            if (dir.endsWith('stream-client')) format(fresh);
+            if (source === 'stream-client') format(fresh);
             else format(join(fresh, 'index.ts'), join(fresh, 'src'));
             const expected = files(fresh);
             const actual = files(dir);
             // README.md is repository-owned; compare the shared tree only.
-            const sharedActual = new Map([...actual].filter(([name]) => name !== '/README.md' && name !== '\\README.md'));
+            const sharedActual = new Map(
+                [...actual].filter(([name]) => name !== '/README.md' && name !== '\\README.md')
+            );
             const names = new Set([...expected.keys(), ...sharedActual.keys()]);
             const changed = [...names].filter((name) => expected.get(name) !== sharedActual.get(name));
             if (changed.length > 0) {

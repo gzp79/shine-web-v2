@@ -31,8 +31,8 @@ export default [
             'static-generated/',
             'node_modules/',
             'storybook-static/',
-            'src/lib/game-bindings/',
-            'src/lib/stream-client/'
+            'src/shared/game-bindings/',
+            'src/shared/stream-client/'
         ]
     },
     {

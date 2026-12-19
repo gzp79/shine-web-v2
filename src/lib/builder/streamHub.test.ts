@@ -1,11 +1,9 @@
+import { StreamConnection, type StreamHub, type StreamListener } from '#shared/stream-client';
+import type { SocketLike } from '#shared/stream-client/stream-connection';
 import { describe, expect, test } from 'vitest';
-import { StreamConnection, type StreamHub, type StreamListener } from '#lib/stream-client';
-import type { SocketLike } from '#lib/stream-client/stream-connection';
 
 const USER_ID = '11111111-2222-3333-4444-555555555555';
 const STREAM = 'chat:global';
-
-type FakeEvent = { data?: unknown; code?: number; reason?: string };
 
 class FakeWebSocket implements SocketLike {
     #listeners = {

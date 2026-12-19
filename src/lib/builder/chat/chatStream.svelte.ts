@@ -1,5 +1,5 @@
-import { ChatCommand, type ChatState, chatReplay, uuidFromBytes } from '#lib/game-bindings';
-import { logAPI } from '#lib/loggers';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { ChatCommand, type ChatState, chatReplay, uuidFromBytes } from '#shared/game-bindings';
 import {
     type DisconnectInfo,
     ReplicaStream,
@@ -7,9 +7,10 @@ import {
     type StreamReplica,
     StreamSession,
     type StreamSessionOptions
-} from '#lib/stream-client';
-import type { StreamHub } from '#lib/stream-client';
-import { isConnectionClosedError } from '#lib/stream-client/stream-hub';
+} from '#shared/stream-client';
+import type { StreamHub } from '#shared/stream-client';
+import { isConnectionClosedError } from '#shared/stream-client/stream-hub';
+import { logAPI } from '#lib/loggers';
 import { CHAT_CMD_BURST, CHAT_CMD_PING, CHAT_CMD_STORM } from '#lib/utils';
 import { type ChatCommands, type ChatDisplay, type ChatPresentation, createChatCommands } from './chatCommands';
 
@@ -17,7 +18,12 @@ export const CHAT_STREAM_ID = 'chat:global';
 
 const MAX_ANNOTATIONS = 400;
 const TEXT_DISPLAY: ChatDisplay = { kind: 'text' };
-const ASCII_TEXT = /^[\x00-\x7F]*$/;
+const isAsciiText = (text: string): boolean => {
+    for (let i = 0; i < text.length; i++) {
+        if (text.charCodeAt(i) > 0x7f) return false;
+    }
+    return true;
+};
 
 export type ChatConnectionState =
     'connecting' | 'syncing' | 'live' | 'reconnecting' | 'unsynced' | 'denied' | 'replaced' | 'closed';
@@ -43,11 +49,10 @@ export type ChatStreamOptions = {
 export class ChatStream {
     readonly #session: StreamSession;
     readonly #commands: ChatCommands;
-    readonly #annotations = new Map<string, ChatPresentation>();
+    readonly #annotations = new SvelteMap<string, ChatPresentation>();
     readonly #unsubscribeSession: () => void;
     #replica: ReplicaStream<ChatState, ChatCommand> | null = null;
     #unsubscribeReplica: (() => void) | null = null;
-    #destroyed = false;
     #revision = $state(0);
     #sessionStatus = $state.raw<SessionStatus>({
         connection: 'connecting',
@@ -62,7 +67,7 @@ export class ChatStream {
     readonly #messages = $derived.by<readonly ChatItem[]>(() => {
         void this.#revision;
         const messages = this.#replica?.state.messages ?? [];
-        const pendingIds = new Set(this.#replica?.pending.map(({ commandId }) => commandId) ?? []);
+        const pendingIds = new SvelteSet(this.#replica?.pending.map(({ commandId }) => commandId) ?? []);
         return messages.flatMap((message) => {
             const id = uuidFromBytes(message.id);
             const from = uuidFromBytes(message.userId);
@@ -163,7 +168,6 @@ export class ChatStream {
     }
 
     start(): void {
-        this.#destroyed = false;
         void this.#subscribe();
     }
 
@@ -182,7 +186,6 @@ export class ChatStream {
     }
 
     destroy(): void {
-        this.#destroyed = true;
         this.#unsubscribeReplica?.();
         this.#unsubscribeReplica = null;
         this.#unsubscribeSession();
@@ -251,7 +254,7 @@ export class ChatStream {
     #sendText(text: string): boolean {
         const replica = this.#replica;
         if (!replica || !this.#session.canEdit) return false;
-        if (!ASCII_TEXT.test(text)) {
+        if (!isAsciiText(text)) {
             this.#error = 'unsupportedText';
             logAPI.warn('[chat] non-ASCII text is not supported by the current shared codec');
             return false;

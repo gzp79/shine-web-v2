@@ -6,5 +6,5 @@ export {
     getBuilderHubContext,
     type BuilderHubOptions
 } from './hub.svelte';
-export { type HubStatus, type StreamHub, type StreamListener, type StreamSubscription } from '#lib/stream-client';
+export { type HubStatus, type StreamHub, type StreamListener, type StreamSubscription } from '#shared/stream-client';
 export { provideBuilderStreamHubContext, getBuilderStreamHubContext } from './streamHub';

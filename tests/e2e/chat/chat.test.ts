@@ -1,5 +1,5 @@
+import { Buffer } from 'node:buffer';
 import { randomUUID } from 'node:crypto';
-import { ChatCommand } from '../../../src/lib/game-bindings';
 import { expect, test } from '../../fixtures/e2e';
 import { loginAsGuest } from '../../helpers/real-auth';
 import { StreamWsClient } from '../../helpers/stream-ws';
@@ -17,7 +17,9 @@ import { StreamWsClient } from '../../helpers/stream-ws';
  */
 const STREAM_ID = 'chat:global';
 
-const add = (text: string) => ChatCommand.encode(ChatCommand.add(text));
+// Chat `add` is a postcard enum variant (variant 0) followed by a postcard string.
+const add = (text: string): string =>
+    Buffer.concat([Buffer.from([0, text.length]), Buffer.from(text)]).toString('base64');
 
 test('two users exchange chat messages through real services', async ({ browser }) => {
     // Unique per run so parallel runs / leftover history can't cause false positives.

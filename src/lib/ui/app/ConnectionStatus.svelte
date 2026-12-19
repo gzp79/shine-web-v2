@@ -1,5 +1,5 @@
 <script module lang="ts">
-    import type { HubStatus } from '#lib/stream-client';
+    import type { HubStatus } from '#shared/stream-client';
     import { createContext } from '#lib/ui/utils';
 
     /** Live status a descendant region publishes for the app-shell indicator to reflect. */

@@ -1,12 +1,12 @@
 import { config } from '#config';
-import { onDestroy } from 'svelte';
 import {
     type HubStatus,
     StreamConnection,
     type StreamHub,
     type StreamListener,
     type StreamSubscription
-} from '#lib/stream-client';
+} from '#shared/stream-client';
+import { onDestroy } from 'svelte';
 import { createContext } from '#lib/ui/utils';
 
 export type ServerFrame = { type: string } & Record<string, unknown>;

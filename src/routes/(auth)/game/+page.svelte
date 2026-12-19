@@ -1,12 +1,12 @@
 <script lang="ts">
     import { config } from '#config';
+    import type { HubStatus, StreamHub } from '#shared/stream-client';
     import { onDestroy } from 'svelte';
     import { queryGameAssetManifest } from '#lib/assets/assets.remote';
     import { getBuilderHubContext } from '#lib/builder/hub.svelte';
     import { SceneMount, gameInputGate } from '#lib/game';
     import { getLocaleContext } from '#lib/i18n';
     import { logGame } from '#lib/loggers';
-    import type { HubStatus, StreamHub } from '#lib/stream-client';
     import { getAppMenuContext } from '#lib/ui/app/AppMenu.svelte';
     import CenteredLayout from '#lib/ui/app/CenteredLayout.svelte';
     import Check from '#lib/ui/atoms/icons/common/Check.svelte';
