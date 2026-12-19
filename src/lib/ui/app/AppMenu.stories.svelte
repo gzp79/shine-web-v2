@@ -23,19 +23,23 @@
                         section: 'context',
                         label: 'New Item'
                     });
-                }}>Register</Button
+                }}
             >
+                Register
+            </Button>
             <Button
                 onclick={() => {
                     appMenu.unregister('menu-id');
-                }}>Unregister</Button
+                }}
             >
-            <Typography
-                >Registered items: {appMenu
+                Unregister
+            </Button>
+            <Typography>
+                Registered items: {appMenu
                     .getItemsBySection('context')
                     .map((item) => item.label)
-                    .join(', ')}</Typography
-            >
+                    .join(', ')}
+            </Typography>
         </AppCenteredLayout>
     </MockApp>
 </Story>

@@ -85,9 +85,9 @@
             {#each groupList as group (group)}
                 <DropdownSeparator />
                 {#each itemList as item (item)}
-                    <DropdownCheckboxItem value="ch{group}-{item}" disabled={item === 2} closeOnSelect={false}
-                        >Value {group}.{item}</DropdownCheckboxItem
-                    >
+                    <DropdownCheckboxItem value="ch{group}-{item}" disabled={item === 2} closeOnSelect={false}>
+                        Value {group}.{item}
+                    </DropdownCheckboxItem>
                 {/each}
             {/each}
         </DropdownGroup>
@@ -100,9 +100,9 @@
             {#each groupList as group (group)}
                 <DropdownSeparator />
                 {#each itemList as item (item)}
-                    <DropdownRadioItem value="r{group}-{item}" disabled={item === 2} closeOnSelect={false}
-                        >Value {group}.{item}</DropdownRadioItem
-                    >
+                    <DropdownRadioItem value="r{group}-{item}" disabled={item === 2} closeOnSelect={false}>
+                        Value {group}.{item}
+                    </DropdownRadioItem>
                 {/each}
             {/each}
         </DropdownGroup>

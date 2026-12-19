@@ -9,6 +9,7 @@ ignoredBuiltDependencies:
     - sharp
 overrides:
     chokidar@4.0.3: ^5.0.0
+    postcss-selector-parser@6: ^6.1.5
 allowBuilds:
     esbuild: false
     msw: true

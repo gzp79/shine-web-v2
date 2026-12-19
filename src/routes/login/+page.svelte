@@ -284,9 +284,9 @@
                         </Box>
                         <Stack direction="row" alignment="center" justification="start" class="px-8 py-2 shrink">
                             <Switch bind:checked={rememberMe} id="rememberMe" />
-                            <Typography variant="h5" element="label" for="rememberMe"
-                                >{locale.t('login.rememberMe')}</Typography
-                            >
+                            <Typography variant="h5" element="label" for="rememberMe">
+                                {locale.t('login.rememberMe')}
+                            </Typography>
                         </Stack>
                     </Stack>
                 </Stack>
@@ -307,8 +307,9 @@
                         color="primary"
                         disabled={disableButtons}
                         href={authPages.guestLoginUrl({ captcha, redirectUrl: await redirectUrlQuery })}
-                        >{locale.t('login.continueAsGuest')}</Button
                     >
+                        {locale.t('login.continueAsGuest')}
+                    </Button>
                 </div>
             </Stack>
         </Stack>

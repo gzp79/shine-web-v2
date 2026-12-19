@@ -46,5 +46,7 @@
 <span
     data-slot="user-name"
     data-loading={user.loading ? '' : undefined}
-    class={cn(colorClass, user.name === undefined && 'opacity-60', className)}>{label}</span
+    class={cn(colorClass, user.name === undefined && 'opacity-60', className)}
 >
+    {label}
+</span>

@@ -72,12 +72,12 @@
     <div class={fillClass} style="width: {clamped}%"></div>
     {#if display !== 'none'}
         <!-- text over the filled portion -->
-        <span class={cn(labelBaseClass, `text-on-${color}-2`)} style="clip-path: inset(0 {100 - clamped}% 0 0)"
-            >{labelText}</span
-        >
+        <span class={cn(labelBaseClass, `text-on-${color}-2`)} style="clip-path: inset(0 {100 - clamped}% 0 0)">
+            {labelText}
+        </span>
         <!-- text over the unfilled portion -->
-        <span class={cn(labelBaseClass, `text-on-${color}`)} style="clip-path: inset(0 0 0 {clamped}%)"
-            >{labelText}</span
-        >
+        <span class={cn(labelBaseClass, `text-on-${color}`)} style="clip-path: inset(0 0 0 {clamped}%)">
+            {labelText}
+        </span>
     {/if}
 </div>
